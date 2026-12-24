@@ -2,7 +2,7 @@
 {
 const $ = (s, r = document) => r.querySelector(s), app = $('#app'), W = KBW.WELT, IDS = KB.WORLDS;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-const DEMO = { labor: '481', schiff: '372', winter: '605', casino: '729', gummi: '158', detektiv: '946', tempel: '263', orakel: '817' };
+const PROBE = KB.makeChest('labor', 'PR8BE', '000'), SCHLOSS = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M6 13V8a6 6 0 0 1 12 0v5" fill="none" stroke="currentColor" stroke-width="4"/><rect x="2" y="12" width="20" height="14" rx="4" fill="currentColor"/></svg>';   // Probe: nur das erste Kapitel, führt zu keinem echten Code
 const COL = ['#ffb800', '#7fd6b0', '#ff7a5c', '#8fc4ff', '#fff3dc'];
 let chest = null, P = null, S = null, w = null, X = null;      // X = laufendes Kapitel { p, d, won }
 const theme = id => { const f = W[id].farbe, r = document.documentElement.style; for (const k in f) r.setProperty('--' + k, f[k]); $('meta[name=theme-color]')?.setAttribute('content', f.deep); };
@@ -20,23 +20,42 @@ function home(err = '') {
   const got = store.get('kb-baeren', {}), all = IDS.every(x => got[x]);
   app.innerHTML = `<header class="hero">${Art.scene()}<div class="wrap"><div class="txt"><a class="brand" href="#">${face('labor')}<span>Pawdlock <small>die Rätseltruhe</small></span></a>
   <h1>Das Geschenk, das geknackt werden will</h1><p>In der Truhe wartet etwas für dich. Der Bär hat den Code vergessen, also musst du ihn dir erknobeln.</p>
-  <form class="code" id="f"><input id="nr" aria-label="Truhennummer" placeholder="Truhennummer" autocomplete="off" maxlength="14"><button class="btn">Los</button></form><p class="err" id="err" role="alert">${err}</p></div><div class="stage">${Art.chest(false)}<img class="bear" src="img/labor.webp" alt="Professor Zottel, ein zerzauster Bär mit roten Augen"></div></div></header>
-  <section class="band cream"><div class="wrap"><h2>So kommst du an den Schatz</h2><div class="steps">${[['Scannen', 'Der QR-Code auf der Truhe öffnet genau dein Rätsel.'], ['Knobeln', 'Fünf Kapitel, etwa 45 bis 75 Minuten, allein oder zusammen.'], ['Einstellen', 'Deine Lösung ergibt drei Ziffern für das Schloss.'], ['Öffnen', 'Riegel ziehen, Deckel auf, Geschenk raus.']].map(([h, t], i) => `<div>${Art.step[i]}<h3>${h}</h3><p>${t}</p></div>`).join('')}</div></div></section>
-  <section class="band"><div class="wrap"><h2>Acht Bären, acht Welten</h2><p>Tippe auf eine Welt und spiele ihre Probetruhe.</p><div class="worlds">${IDS.map(x => `<button data-a="demo" data-w="${x}" class="world on" style="background:${W[x].karte}"><h3>${W[x].titel}</h3><p>${W[x].kurz}</p><img src="img/${x}.webp" alt="" loading="lazy"><b class="tag">Spielen</b></button>`).join('')}</div>
-  <div style="margin-top:64px"><h2>Deine Bärenbande</h2><p>Unter jeder Bärenfigur steckt ein eigener Code. Er schaltet ein Bonusrätsel frei und bringt den Bären in deine Sammlung. Hast du alle acht, öffnet sich die letzte Tür.</p><div class="seals">${IDS.map(x => `<div class="seal ${got[x] ? 'got' : ''}"><img src="img/${x}-kopf.webp" alt="${got[x] ? W[x].host + ' gesammelt' : 'Noch nicht gesammelt'}" loading="lazy"></div>`).join('')}</div>${all ? '<div class="acts"><a class="btn" href="#finale">Die letzte Tür öffnen</a></div>' : ''}</div></div></section>
+  <form class="code" id="f"><input id="nr" aria-label="Truhennummer" placeholder="Truhennummer" autocomplete="off" maxlength="14"><button class="btn">Los</button></form><p class="err" id="err" role="alert">${err}</p><div class="zwei"><a class="btn alt small" href="#probe">Erstes Rätsel gratis</a><button class="btn alt small" data-a="hin" data-w="so">So funktioniert es</button></div></div><div class="stage">${Art.chest(false)}<img class="bear" src="img/labor.webp" alt="Professor Zottel, ein zerzauster Bär mit roten Augen"></div></div></header>
+  <section class="band cream" id="so"><div class="wrap"><h2>So kommst du an den Schatz</h2>${Ablauf.html()}</div></section>
+  <section class="band arten"><div class="wrap"><h2>Verschenken oder selber knacken?</h2><div class="art2"><div class="paper">${Art.chest(true, ['7', '0', '3'])}<div><h3>Geschenktruhe</h3><p>Du legst dein Geschenk hinein, und nur du kennst den Code. Die beschenkte Person muss ihn sich erknobeln.</p></div></div><div class="paper">${Art.chest(false)}<div><h3>Abenteuertruhe</h3><p>Sie kommt gefüllt und verschlossen zu dir. Was drin ist, weiss nur der Bär. Und mit dem Öffnen ist der Fall noch nicht vorbei.</p></div></div></div></div></section>
+  <section class="band" style="padding-top:0"><div class="wrap"><h2>Acht Bären, acht Welten</h2><p>In jeder Truhe wartet ein anderes Abenteuer. Beim Professor darfst du das erste Rätsel gleich ausprobieren.</p><div class="worlds">${IDS.map((x, i) => `<button data-a="${i ? 'zu' : 'probe'}" data-w="${x}" class="world ${i ? '' : 'on'}" style="background:${W[x].karte}"><h3>${W[x].titel}</h3><p>${W[x].kurz}</p><img src="img/${x}.webp" alt="" loading="lazy">${i ? '<span class="zu"></span>' : ''}<b class="tag">${i ? SCHLOSS + 'In der Truhe' : 'Anspielen'}</b></button>`).join('')}</div>
+  <div style="margin-top:64px"><h2>Deine Bärenbande</h2><p>Unter jeder Bärenfigur und in jeder Abenteuertruhe steckt ein geheimer Code. Er schaltet ein Bonusrätsel frei und bringt den Bären in deine Sammlung. Hast du alle acht, öffnet sich die letzte Tür.</p><div class="seals">${IDS.map(x => `<div class="seal ${got[x] ? 'got' : ''}"><img src="img/${x}-kopf.webp" alt="${got[x] ? W[x].host + ' gesammelt' : 'Noch nicht gesammelt'}" loading="lazy"></div>`).join('')}</div>${all ? '<div class="acts"><a class="btn" href="#finale">Die letzte Tür öffnen</a></div>' : ''}</div></div></section>
   <footer><div class="wrap">Pawdlock speichert deinen Spielstand nur auf deinem Gerät. Keine Anmeldung, kein Tracking.</div></footer>`;
+  Ablauf.start();
   $('#f').onsubmit = e => { e.preventDefault(); const t = KB.read($('#nr').value); if (!t) { $('#err').textContent = 'Diese Nummer gibt es nicht. Bitte prüfe die zehn Zeichen.'; shake($('#f')); } else go(t.token); };
 }
 function route() {
   const h = location.hash.slice(1); scrollTo(0, 0); save();
-  if (!h) return home(); if (h === 'finale') return finale();
+  if (!h) return home(); if (h === 'finale') return finale(); if (h === 'probe') return probe();
   const t = KB.read(h);
   if (!t) return home('Dieser Code ist unvollständig oder beschädigt. Scanne ihn nochmals oder tippe die Nummer ein.');
-  if (t.type === 'bear') return bonus(t);
+  if (t.type === 'bear') return bonus(t); if (t.type === 'akte') return akte(t);
   chest = t; w = W[t.world]; theme(t.world); P = KB.puzzles(t.seed, t.world);
   const key = 'kb2-' + t.token; S = store.get(key, null) || { key, ch: 0, done: [], hints: [0, 0, 0, 0, 0], secs: 0, d: {}, off: {} };
   render();
 }
+/* ---------- Anspielen: ein Kapitel, dann der Cliffhanger ---------- */
+function probe() {
+  chest = KB.read(PROBE); w = W.labor; theme('labor'); P = KB.puzzles(chest.seed, 'labor');
+  S = store.get('kb2-probe', null); if (!S || S.ch > 1) S = { key: 'kb2-probe', ch: 0, done: [], hints: [0, 0, 0, 0, 0], secs: 0, d: {}, off: {}, probe: 1 };
+  render();
+}
+function neugier() {
+  const p = P[3], n = p.n;
+  $('#m').innerHTML = `<div class="wrap tz"><div><h1>Ein Dieb war im Labor!</h1><p style="font-size:19px;margin-top:14px">Der Kühlschrank ist offen, und jetzt merkt es auch der Professor: Sein Rezept mit dem Truhencode ist weg. Sechs Bären waren letzte Nacht hier. <b>Einer von ihnen war es.</b></p><div class="verd">${p.cast.slice(0, 6).map(b => `<span style="background:${b.bg}">${face(b.id)}</span>`).join('')}</div>
+  <p>Wer es war, erfährst du nur mit einer echten Truhe. Am Ende drehst du drei Ziffern ins Schloss, ziehst den Riegel, und der Deckel geht auf.</p><div class="acts"><button class="btn" data-a="hin" data-w="so">Die Truhe ansehen</button><button class="btn alt" data-a="hin" data-w="f">Ich habe eine Nummer</button></div></div>
+  <div><div class="fall">${Art.plan(p, () => '')}<div><b>Wer hat das<br>Rezept gestohlen?</b></div></div><ul class="fehlt">${[w.kap[1].titel, w.kap[2].titel, 'Der Krimi mit sechs Verdächtigen', 'Der Codezettel', 'Die Truhe und was darin steckt'].map(t => `<li>${SCHLOSS}${t}</li>`).join('')}</ul></div></div>`;
+}
+function blick(x) {
+  const V = W[x]; $('dialog')?.remove(); document.body.insertAdjacentHTML('beforeend', `<dialog aria-labelledby="dt"><div class="dk" style="background:${V.karte}"><h2 id="dt">${V.titel}</h2><p>«${V.intro[1]}»</p><img src="img/${x}.webp" alt="${V.host}"></div><div class="du"><b>Das wartet in dieser Truhe</b><ul>${[...V.kap.map(k => k.titel), 'Ein Krimi: ' + V.krimi[0]].map(t => `<li>${SCHLOSS}${t}</li>`).join('')}</ul><p>Diese Welt öffnet sich mit der Nummer oder dem QR-Code deiner Truhe.</p><div class="acts"><button class="btn small" data-d="nr">Ich habe eine Nummer</button><button class="btn alt small" data-d="x">Schliessen</button></div></div></dialog>`);
+  const d = $('dialog'); d.onclick = e => { const b = e.target.closest('[data-d]'); if (e.target !== d && !b) return; d.close(); if (b?.dataset.d === 'nr') hin('f'); }; d.onclose = () => d.remove(); d.showModal();
+}
+const hin = id => { const g = () => { const e = $('#' + id); e?.scrollIntoView({ block: id === 'f' ? 'center' : 'start', behavior: smooth() }); if (id === 'f') $('#nr').focus({ preventScroll: true }); }; if ($('#' + id)) g(); else { location.hash = ''; setTimeout(g, 120); } };
 setInterval(() => { if (S && S.ch > 0 && S.ch < 6 && !document.hidden) { S.secs++; const t = $('#time'); if (t) t.textContent = clock(S.secs); if (S.secs % 5 === 0) save(); } }, 1000);
 
 /* ---------- Rahmen ---------- */
@@ -44,9 +63,10 @@ const bar = (id, mid, right) => `<div class="top"><div class="wrap"><a href="#" 
 const prog = () => COL.map((x, i) => Art.mini(x, S.done.includes(i + 1))).join('');
 const isDone = () => X.done();
 function render() {
+  if (S.akte) return siegel();
   document.title = 'Pawdlock – ' + w.titel; const c = S.ch, id = chest.world;
   app.innerHTML = `<div class="game">${bar(id, `<div class="prog" role="img" aria-label="${S.done.length} von 5 Kapiteln gelöst">${prog()}</div>`, clock(S.secs))}<main id="m"></main></div>`;
-  if (c === 0) return intro(); if (c === 6) return end();
+  if (c === 0) return intro(); if (S.probe && c > 1) return neugier(); if (c === 6) return end();
   const p = P[c - 1], k = w.kap[c - 1]; X = { p, k, d: S.d[c] ||= {}, done: () => S.done.includes(c) };
   if (c < 4) { layout(id, k.titel, k.text, k.regel); KIND[k.art](); if (isDone()) X.win(); hints(); }
   else if (c === 4) { X.win = () => solved('Erwischt!', `${p.cast[p.thief].name} war allein mit dem Tatort ${p.rooms[p.crime].im} und rückt den Codezettel heraus.`); layout(id, ...w.krimi); crime(); }
@@ -186,10 +206,61 @@ function finale() {
   app.innerHTML = `<div class="game">${bar('tempel', '<b style="margin:auto">Die letzte Tür</b>', clock(S.secs))}<main id="m"></main></div>`;
   layout('tempel', 'Das grosse Treffen', 'Alle acht Bären sind da, doch die goldene Honigwabe fehlt. Sieben Bären waren im Haus. Nur einer war mit der Wabe im selben Raum.'); crime();
 }
+/* ---------- Geheimakte (Abenteuertruhe): Kennwort, Foto, Komplize ---------- */
+let A = null;
+function akte(t) {
+  chest = t; w = W[t.world]; theme(t.world); A = KB.akte(t.world, t.seed); const key = 'kb2-' + t.token;
+  S = store.get(key, null) || { key, akte: 1, ch: 1, done: [], hints: [0, 0, 0], secs: 0, d: {}, off: {} }; siegel();
+}
+const wachs = i => `<svg viewBox="0 0 44 44" width="38" height="38"><path d="M22 3l5 4 6-1 2 6 6 3-2 6 3 6-5 4-1 6-7 0-4 5-5-3-6 2-3-6-6-2 1-6-4-5 5-4 0-7 6-1 3-6z" fill="${S.done.includes(i) ? '#ffb800' : '#26222d'}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${S.done.includes(i) ? `<path d="M14 23l6 6 11-13" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : `<text x="22" y="29" text-anchor="middle" font-family="Lilita" font-size="19" fill="#fff3dc">${i}</text>`}</svg>`;
+function siegel() {
+  document.title = 'Pawdlock – Geheimakte'; const c = S.ch, id = chest.world;
+  app.innerHTML = `<div class="game">${bar(id, `<div class="wachs" role="img" aria-label="${S.done.length} von 3 Siegeln gebrochen">${[1, 2, 3].map(wachs).join('')}</div>`, clock(S.secs))}<main id="m"></main></div>`;
+  if (c > 3) return schluss();
+  X = { d: S.d[c] ||= {}, done: () => S.done.includes(c) }; [kennwort, bild, luegen][c - 1](); if (isDone()) X.win(); hints();
+}
+function kennwort() {
+  const n = A.wort.length; X.win = () => solved('Das erste Siegel bricht', `«${A.wort}» war das Kennwort. In der Akte liegt ein Foto. Leider in Einzelteilen.`);
+  layout(chest.world, 'Das Kennwort', `Du bist also in der Akte. ${A.dieb.name} hat alles zugegeben, war aber nicht allein. Wer weiterlesen will, braucht das Kennwort von deinem Papier.`, 'Auf der Geheimakte aus deiner Truhe steht ein verschlüsseltes Wort. Was die Truhe geöffnet hat, öffnet auch dieses Wort.');
+  $('#board').innerHTML = `<form class="kenn" id="kf"><label for="kw">Kennwort mit ${n} Buchstaben</label><input id="kw" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="${n + 3}" value="${X.d.v || ''}" ${isDone() ? 'disabled' : ''}></form>${foot('Siegel brechen')}`;
+  const rein = v => v.toUpperCase().replace(/[^A-Z]/g, ''); $('#kw').oninput = e => { X.d.v = rein(e.target.value); }; $('#kf').onsubmit = e => { e.preventDefault(); act.check(); };
+  X.check = () => rein($('#kw').value) === A.wort; X.bad = 'Das Siegel hält. Prüfe Buchstabe für Buchstabe.'; X.tip = null;
+  X.tips = () => ['Nimm deinen Truhencode. Gehe beim ersten Buchstaben so viele Schritte im Alphabet zurück, wie die erste Ziffer sagt. Zweiter Buchstabe, zweite Ziffer. Beim vierten Buchstaben beginnst du wieder mit der ersten Ziffer. Vor A kommt Z.', `Das Kennwort beginnt mit ${A.wort.slice(0, 2)} und endet auf ${A.wort.at(-1)}.`, `Das Kennwort ist ${A.wort}.`];
+}
+const fotoBild = () => { const f = w.farbe, b = A.dieb.id; return `<rect width="300" height="300" fill="${f.wall}"/><path d="M0 70h300M0 140h300M60 0v70M190 0v70M120 70v70M250 70v70" stroke="${f.tile}" stroke-width="7"/><rect y="236" width="300" height="64" fill="${f.deep}"/><circle cx="238" cy="52" r="27" fill="#ffe9a8" stroke="${INK}" stroke-width="5"/><path d="M130 236h160v-14H130zM146 236v52M274 236v52" fill="${INK}" stroke="${INK}" stroke-width="9"/><g fill="#17131c"><circle cx="212" cy="142" r="43"/><circle cx="176" cy="106" r="17"/><circle cx="248" cy="106" r="17"/><path d="M166 222q-6-52 46-52t46 52z"/></g><text x="212" y="161" text-anchor="middle" font-family="Lilita" font-size="54" fill="${f.glow}">?</text><image href="img/${b}.webp" x="4" y="58" width="136" height="236" preserveAspectRatio="xMidYMax meet"/><g transform="translate(206 246) scale(.84)">${Art.sceneIcon}</g><text x="12" y="28" font-family="Rubik" font-weight="700" font-size="18" fill="#fff">02:47</text>`; };
+function bild() {
+  const d = X.d; d.f ||= A.foto.slice(); const F = fotoBild(); let tip = -1;
+  X.win = () => solved('Ein Foto von der Tatnacht', `Um 02:47 Uhr steht ${A.dieb.name} da, und im Schatten noch jemand. Jetzt müssen die anderen fünf aussagen.`);
+  layout(chest.world, 'Das zerrissene Foto', 'Jemand hat das wichtigste Beweisstück zerschnitten. Schieb die Teile zusammen, dann siehst du, was in der Nacht passiert ist.', 'Tippe ein Teil neben der Lücke an, dann rutscht es hinein. Die Lücke gehört am Schluss nach unten rechts.');
+  X.draw = () => { const fertig = isDone(), leer = d.f.indexOf(8); $('#board').innerHTML = `<div class="schieb ${fertig ? 'ganz' : ''}">${d.f.map((x, i) => x === 8 && !fertig ? '<span></span>' : `<button data-a="fs" data-i="${i}" class="${tip === i ? 'tipon' : ''}" ${!fertig && KB.nachbar(leer).includes(i) ? '' : 'tabindex="-1"'} aria-label="Bildteil ${x + 1} auf Platz ${i + 1}"><svg viewBox="${x % 3 * 100} ${(x / 3 | 0) * 100} 100 100">${F}</svg></button>`).join('')}</div>${foot('')}`; };
+  X.zieh = i => { const b = d.f.indexOf(8); if (isDone() || !KB.nachbar(b).includes(i)) return; d.f[b] = d.f[i]; d.f[i] = 8; tip = -1; const ok = d.f.every((x, k) => x === k); if (ok) S.done.push(2); X.draw(); save(); if (ok) X.win(); };
+  X.hilf = () => { tip = KB.schub(d.f); X.draw(); }; X.ganz = () => { d.f = [0, 1, 2, 3, 4, 5, 6, 7, 8]; S.done.push(2); X.draw(); X.win(); };
+  X.draw(); if (!isDone()) $('#hint').innerHTML = '<div class="acts"><button class="btn alt small" data-a="fh">Nächster Zug</button><button class="btn alt small" data-a="fg">Foto zusammensetzen</button></div>';
+}
+function luegen() {
+  const d = X.d, L = A.leute, N = A.N, z = ['', 'eine', 'zwei', 'drei'][N], m = d.m ||= [0, 0, 0, 0, 0]; d.wer ??= -1; const nm = i => L[i].name;
+  const satz = s => ({ ich: 'Ich war es nicht.', war: `${nm(s.j)} war es.`, nicht: `${nm(s.j)} war es nicht.`, luegt: `${nm(s.j)} lügt.`, ehrlich: `${nm(s.j)} sagt die Wahrheit.`, oder: `Es war ${nm(s.j)} oder ${nm(s.k)}.` })[s.v];
+  X.win = () => solved('Der Komplize ist gefunden', `${nm(A.a)} stand in der Tatnacht im Schatten und gibt es jetzt zu.`);
+  layout(chest.world, 'Fünf Aussagen', `Wer war der Schatten auf dem Foto? Fünf Bären sagen aus, und einer davon war der Komplize. Genau ${z} von ihnen lügen.`, `Entscheide bei jeder Aussage, ob sie wahr oder gelogen ist. Es sind genau ${z} Lügen. Auch wer nicht Komplize ist, kann lügen. Tippe am Schluss auf den Komplizen.`);
+  X.draw = () => { const f = isDone(); $('#board').innerHTML = `<div class="aus">${L.map((b, i) => `<div><span class="av" style="background:${b.bg}">${face(b.id)}</span><p><b>${b.name}</b>«${satz(A.aus[i])}»</p><div class="wl"><button data-a="lw" data-i="${i}" data-v="1" class="${m[i] === 1 ? 'w' : ''}" aria-pressed="${m[i] === 1}">Wahr</button><button data-a="lw" data-i="${i}" data-v="2" class="${m[i] === 2 ? 'l' : ''}" aria-pressed="${m[i] === 2}">Lüge</button></div></div>`).join('')}</div><p class="zahl">Lügen markiert: ${m.filter(x => x === 2).length} von ${N}</p><div class="chips" style="--n:5">${L.map((b, i) => `<button data-a="lk" data-i="${i}" style="--c:${b.bg}" class="${d.wer === i ? 'sel' : ''}" aria-label="${b.name} ist der Komplize" aria-pressed="${d.wer === i}">${face(b.id)}</button>`).join('')}</div>${f ? '' : foot('Komplizen überführen')}`; };
+  X.check = () => d.wer === A.a && m.every((x, i) => x === (A.t[i] ? 1 : 2)); X.bad = () => m.includes(0) ? 'Entscheide zuerst bei jeder Aussage: wahr oder Lüge?' : d.wer < 0 ? 'Tippe unten auf den Komplizen.' : 'So geht es nicht auf. Mindestens etwas davon stimmt nicht.';
+  const eh = A.t.indexOf(true), lu = A.t.indexOf(false); X.tip = null;
+  X.tips = () => ['Nimm an, ein bestimmter Bär war es. Welche Aussagen wären dann wahr, welche gelogen? Passt die Anzahl der Lügen nicht, war er es nicht. Probiere so alle fünf durch.', `${nm(eh)} sagt die Wahrheit, ${nm(lu)} lügt.`, `${nm(A.a)} war der Komplize. Gelogen haben ${A.t.map((x, i) => x ? '' : nm(i)).filter(Boolean).join(' und ')}.`];
+  X.draw();
+}
+function schluss() {
+  const g = store.get('kb-baeren', {}); g[chest.world] ||= chest.seed; store.set('kb-baeren', g); const all = IDS.every(x => g[x]);
+  $('#m').innerHTML = `<section class="intro">${Art.scene(chest.world)}<div class="wrap" style="display:block"><div class="end" style="position:relative"><h1>Fall abgeschlossen</h1><p style="font-size:20px;margin-top:14px">${A.dieb.name} und ${A.leute[A.a].name} haben alles erzählt.</p><p style="font-size:19px">«${w.nachspiel}»<br>${w.host}</p>
+  <div class="urk" id="urk"><small>Pawdlock</small><h2>Meisterknacker</h2><p>Diese Urkunde bekommt</p><output id="un">${S.name ? S.name.replace(/[&<>"]/g, '') : '&nbsp;'}</output><p>für fünf Rätsel, drei Siegel und einen überführten Komplizen in <b>${w.titel}</b>.</p><div class="us">${face(chest.world)}<span>${S.datum ||= new Date().toLocaleDateString('de-CH')}<br>${w.host}</span></div></div>
+  <form class="code" id="uf" style="margin:20px auto 0"><input id="ui" aria-label="Dein Name für die Urkunde" placeholder="Dein Name" maxlength="24" style="text-transform:none" value="${(S.name || '').replace(/[&<>"]/g, '')}"><button class="btn">Drucken</button></form>
+  <p style="margin-top:22px">${w.host} gehört jetzt zu deiner Bärenbande.</p><div class="acts" style="justify-content:center"><a class="btn alt" href="#${all ? 'finale' : ''}">${all ? 'Die letzte Tür öffnen' : 'Zur Bande'}</a></div></div></div></section>`; save();
+  $('#ui').oninput = e => { S.name = e.target.value; $('#un').textContent = S.name || ' '; save(); }; $('#uf').onsubmit = e => { e.preventDefault(); print(); };
+}
 /* ---------- Bedienung ---------- */
 const step = (el, i, v) => { $('#' + el + i).textContent = v; };
 const act = {
-  demo(b) { const x = b.dataset.w, t = KB.makeChest(x, '7K3QF', DEMO[x]); try { localStorage.removeItem('kb2-' + t); } catch {} go(t); },
+  fs(b, i) { X.zieh(i); }, fh() { X.hilf(); }, fg() { X.ganz(); }, lw(b, i) { if (isDone()) return; const v = +b.dataset.v, m = X.d.m; m[i] = m[i] === v ? 0 : v; X.draw(); hints(); save(); }, lk(b, i) { if (isDone()) return; X.d.wer = i; X.draw(); save(); },
+  probe() { go('probe'); }, zu(b) { blick(b.dataset.w); }, hin(b) { hin(b.dataset.w); }, ablauf(b) { Ablauf.waehle(+b.dataset.i); }, ablaufPause() { Ablauf.pause(); },
   start() { S.ch = 1; save(); render(); scrollTo(0, 0); }, next() { S.ch++; save(); render(); scrollTo(0, 0); },
   again() { S = { key: S.key, ch: 0, done: [], hints: [0, 0, 0, 0, 0], secs: 0, d: {}, off: {} }; save(); render(); scrollTo(0, 0); },
   off(b) { const k = b.dataset.k; S.off[k] = !S.off[k]; b.classList.toggle('off', S.off[k]); b.setAttribute('aria-pressed', S.off[k]); },

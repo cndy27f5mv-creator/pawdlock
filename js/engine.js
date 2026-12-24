@@ -368,6 +368,33 @@ function lights(seed) {
   sol.forEach(i => press(s, i)); return s.some(x => x) ? { start: s, sol } : lights(seed + '+');
 }
 
+/* ---------- Bonus · Die Geheimakte (Abenteuertruhe): drei Siegel ---------- */
+const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const chiffre = (wort, code) => [...wort].map((c, i) => AZ[(AZ.indexOf(c) + +code[i % 3]) % 26]).join('');
+/* Fünf Aussagen, genau N Lügen, ein Komplize. sag(i) ist wahr oder falsch bei Komplize a und Wahrheiten t */
+const wahr = (s, i, a, t) => ({ ich: () => a !== i, war: () => a === s.j, nicht: () => a !== s.j, luegt: () => !t[s.j], ehrlich: () => t[s.j], oder: () => a === s.j || a === s.k })[s.v]();
+function alibis(aus, N) { const L = []; for (let a = 0; a < 5; a++) for (let m = 0; m < 32; m++) { const t = [0, 1, 2, 3, 4].map(i => !!(m >> i & 1)); if (t.filter(x => !x).length === N && aus.every((s, i) => wahr(s, i, a, t) === t[i])) L.push({ a, t }); } return L; }
+function aussagen(seed) {
+  const r = rng(seed + '|komplize');
+  for (let z = 0; z < 20000; z++) {
+    const N = 2 + r.int(2), aus = [0, 1, 2, 3, 4].map(i => { const o = r.shuffle([0, 1, 2, 3, 4].filter(x => x !== i)), v = r.pick(['ich', 'war', 'nicht', 'luegt', 'luegt', 'ehrlich', 'oder']); return { v, j: o[0], k: o[1] }; });
+    const V = aus.map(s => s.v); if (new Set(V).size < 4 || V.filter(v => v === 'ich').length > 1 || !V.some(v => v === 'luegt' || v === 'ehrlich') || new Set(aus.map(s => s.v + s.j)).size < 5) continue;
+    const L = alibis(aus, N); if (L.length === 1) return { aus, N, a: L[0].a, t: L[0].t };
+  }
+  throw new Error('Keine Aussagen für ' + seed);
+}
+/* Schiebebild 3 x 3, 8 = leeres Feld. Immer lösbar, weil es vom fertigen Bild aus gemischt wird */
+const nachbar = b => [b > 2 && b - 3, b < 6 && b + 3, b % 3 > 0 && b - 1, b % 3 < 2 && b + 1].filter(x => x !== false);
+function foto(seed) { const r = rng(seed + '|foto'), f = [0, 1, 2, 3, 4, 5, 6, 7, 8]; let b = 8, alt = -1; for (let i = 0; i < 26; i++) { const n = r.pick(nachbar(b).filter(x => x !== alt)); f[b] = f[n]; f[n] = 8; alt = b; b = n; } return f.every((x, i) => x === i) ? foto(seed + '+') : f; }
+function schub(f) {                  // bester nächster Zug (A*)
+  const h = s => s.reduce((n, x, i) => x === 8 ? n : n + Math.abs(i % 3 - x % 3) + Math.abs((i / 3 | 0) - (x / 3 | 0)), 0), Q = [[], []], put = (s, g, z) => { const k = g + h(s); (Q[k] ||= []).push([s, g, z]); }, seen = new Set(); put(f, 0, -1);
+  for (let k = 0; k < 60; k++) for (const L = Q[k] ||= []; L.length;) { const [s, g, z] = L.pop(), key = s.join(''); if (seen.has(key)) continue; seen.add(key); if (!h(s)) return z; const b = s.indexOf(8); for (const n of nachbar(b)) { const t = s.slice(); t[b] = t[n]; t[n] = 8; put(t, g + 1, z < 0 ? n : z); } }
+  return -1;
+}
+function akte(world, seed) {
+  const W = root.KBW.WELT[world], s = world + '|' + seed, fall = puzzles(seed, world)[3], cast = fall.cast.slice(0, 6);
+  return { wort: rng(s + '|kennwort').pick(W.kennwort), dieb: cast[fall.thief], leute: cast.filter((_, i) => i !== fall.thief), foto: foto(s), ...aussagen(s) };
+}
 /* ---------- Truhennummern ---------- */
 const enc = (n, len) => { let s = ''; for (let i = 0; i < len; i++) { s = ABC[n & 31] + s; n >>>= 5; } return s; };
 const dec = s => [...s].reduce((n, c) => n * 32 + ABC.indexOf(c), 0);
@@ -392,8 +419,11 @@ function makeChest(world, seed, code) {
 }
 /* Bärenfigur anlegen: B + Welt + Seriennummer + Prüfzeichen */
 function makeBear(world, serial) { const b = 'B' + (WORLDS.indexOf(world) + 1) + serial; return b + enc(sha(VERSION + '|baer|' + b)[0] >>> 17, 3); }
+/* Geheimakte: A + Welt + Rätselnummer der Truhe + Prüfzeichen */
+function makeAkte(world, seed) { const b = 'A' + (WORLDS.indexOf(world) + 1) + seed; return b + enc(sha(VERSION + '|akte|' + b)[0] >>> 17, 3); }
 function read(token) {
   const t = clean(token); if (t.length !== 10) return null;
+  if (t[0] === 'A') { const b = t.slice(0, 7), w = WORLDS[+t[1] - 1]; return w && t === makeAkte(w, t.slice(2, 7)) ? { type: 'akte', world: w, seed: t.slice(2, 7), token: t } : null; }
   if (t[0] === 'B') { const b = t.slice(0, 7), w = WORLDS[+t[1] - 1]; return w && t.slice(7) === enc(sha(VERSION + '|baer|' + b)[0] >>> 17, 3) ? { type: 'bear', world: w, serial: t.slice(2, 7), token: t } : null; }
   const w = WORLDS[+t[0] - 1]; if (!w || check(t.slice(0, 8)) !== t.slice(8)) return null;
   return { type: 'chest', world: w, seed: t.slice(1, 6), lock: t.slice(6, 8), token: t };
@@ -402,6 +432,6 @@ function read(token) {
 function unlock(chest, ans) { return String((dec(chest.lock) ^ key(chest.seed, ans)) % 1000).padStart(3, '0'); }
 const randomSeed = () => { const a = new Uint32Array(1); (root.crypto || require('crypto').webcrypto).getRandomValues(a); return enc(a[0] & 33554431, 5); };
 
-const api = { sha, hex, rng, WORLDS, KIND, flow, pipesDone, rot, crime, crimeSolve, crimeCheck, crimeCell, clueText, note, judge, lights, press, puzzles, answers, makeChest, makeBear, read, unlock, pretty, clean, randomSeed };
+const api = { sha, hex, rng, WORLDS, KIND, flow, pipesDone, rot, crime, crimeSolve, crimeCheck, crimeCell, clueText, note, judge, lights, press, puzzles, answers, makeChest, makeBear, makeAkte, akte, chiffre, alibis, nachbar, schub, read, unlock, pretty, clean, randomSeed };
 if (typeof module !== 'undefined') { root.KB = api; module.exports = api; } else root.KB = api;
 })(typeof window !== 'undefined' ? window : globalThis);
