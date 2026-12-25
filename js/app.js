@@ -15,23 +15,34 @@ const save = () => { if (S) store.set(S.key, S); };
 const say = t => { const m = $('#msg'); if (m) { m.textContent = t; if (t) shake($('#board')); } };
 
 /* ---------- Start ---------- */
+const FUSS = `<footer><div class="wrap"><nav aria-label="Fussbereich"><a href="#">Start</a><a href="#spielwiese">Spielwiese</a><a href="#truhen">Truhen</a><a href="${SHOP.etsy}" target="_blank" rel="noopener">Etsy-Shop</a><a href="mailto:${SHOP.mail}">${SHOP.mail}</a></nav><p>Gespielt wird hier, verkauft wird auf Etsy. Pawdlock speichert deinen Spielstand nur auf deinem Gerät. Keine Anmeldung, kein Tracking.</p></div></footer>`;
+const anmelden = () => { $('#f').onsubmit = e => { e.preventDefault(); const t = KB.read($('#nr').value); if (!t) { $('#err').textContent = 'Diese Nummer gibt es nicht. Bitte prüfe die zehn Zeichen.'; shake($('#f')); } else go(t.token); }; };
+/* Startseite: Bühne, Übersicht, Ablauf, Kaufhinweis */
 function home(err = '') {
   chest = S = X = null; theme('labor'); document.title = 'Pawdlock – die Rätseltruhe';
-  const got = store.get('kb-baeren', {}), all = IDS.every(x => got[x]);
-  app.innerHTML = `<header class="hero">${Art.scene()}<div class="wrap"><div class="txt"><a class="brand" href="#">${face('labor')}<span>Pawdlock <small>die Rätseltruhe</small></span></a>
-  <h1>Das Geschenk, das geknackt werden will</h1><p>In der Truhe wartet etwas für dich. Der Bär hat den Code vergessen, also musst du ihn dir erknobeln.</p>
-  <form class="code" id="f"><input id="nr" aria-label="Truhennummer" placeholder="Truhennummer" autocomplete="off" maxlength="14"><button class="btn">Los</button></form><p class="err" id="err" role="alert">${err}</p><div class="zwei"><a class="btn alt small" href="#probe">Erstes Rätsel gratis</a><button class="btn alt small" data-a="hin" data-w="so">So funktioniert es</button></div></div><div class="stage">${Art.chest(false)}<img class="bear" src="img/labor.webp" alt="Professor Zottel, ein zerzauster Bär mit roten Augen"></div></div></header>
-  <section class="band cream" id="so"><div class="wrap"><h2>So kommst du an den Schatz</h2>${Ablauf.html()}</div></section>
-  <section class="band arten"><div class="wrap"><h2>Verschenken oder selber knacken?</h2><div class="art2"><div class="paper">${Art.chest(true, ['7', '0', '3'])}<div><h3>Geschenktruhe</h3><p>Du legst dein Geschenk hinein, und nur du kennst den Code. Die beschenkte Person muss ihn sich erknobeln.</p></div></div><div class="paper">${Art.chest(false)}<div><h3>Abenteuertruhe</h3><p>Sie kommt gefüllt und verschlossen zu dir. Was drin ist, weiss nur der Bär. Und mit dem Öffnen ist der Fall noch nicht vorbei.</p></div></div></div></div></section>
-  <section class="band" style="padding-top:0"><div class="wrap"><h2>Acht Bären, acht Welten</h2><p>In jeder Truhe wartet ein anderes Abenteuer. Beim Professor darfst du das erste Rätsel gleich ausprobieren.</p><div class="worlds">${IDS.map((x, i) => `<button data-a="${i ? 'zu' : 'probe'}" data-w="${x}" class="world ${i ? '' : 'on'}" style="background:${W[x].karte}"><h3>${W[x].titel}</h3><p>${W[x].kurz}</p><img src="img/${x}.webp" alt="" loading="lazy">${i ? '<span class="zu"></span>' : ''}<b class="tag">${i ? SCHLOSS + 'In der Truhe' : 'Anspielen'}</b></button>`).join('')}</div>
-  <div style="margin-top:64px"><h2>Deine Bärenbande</h2><p>Unter jeder Bärenfigur und in jeder Abenteuertruhe steckt ein geheimer Code. Er schaltet ein Bonusrätsel frei und bringt den Bären in deine Sammlung. Hast du alle acht, öffnet sich die letzte Tür.</p><div class="seals">${IDS.map(x => `<div class="seal ${got[x] ? 'got' : ''}"><img src="img/${x}-kopf.webp" alt="${got[x] ? W[x].host + ' gesammelt' : 'Noch nicht gesammelt'}" loading="lazy"></div>`).join('')}</div>${all ? '<div class="acts"><a class="btn" href="#finale">Die letzte Tür öffnen</a></div>' : ''}</div></div></section>
-  <footer><div class="wrap">Pawdlock speichert deinen Spielstand nur auf deinem Gerät. Keine Anmeldung, kein Tracking.</div></footer>`;
+  app.innerHTML = `${Start.html(err)}<section class="band cream so" id="so"><div class="wrap"><h2>So kommst du an den Schatz</h2>${Ablauf.html()}</div></section>${Start.kaufen()}${FUSS}`;
   Ablauf.start();
-  $('#f').onsubmit = e => { e.preventDefault(); const t = KB.read($('#nr').value); if (!t) { $('#err').textContent = 'Diese Nummer gibt es nicht. Bitte prüfe die zehn Zeichen.'; shake($('#f')); } else go(t.token); };
+  let neu = false; try { neu = !err && !sessionStorage.getItem('intro') && !matchMedia('(prefers-reduced-motion:reduce)').matches; sessionStorage.setItem('intro', 1); } catch {} Start.start(neu);
+  anmelden(); if (err) setTimeout(() => $('#ueb')?.scrollIntoView(), 60);
+}
+/* Bereich 1: alles zum Spielen */
+function spielwiese() {
+  chest = S = X = null; theme('labor'); document.title = 'Spielwiese – Pawdlock'; const got = store.get('kb-baeren', {}), all = IDS.every(x => got[x]);
+  app.innerHTML = `${Start.seite('spielwiese', 'Spielwiese', 'Hier wird geknobelt. Starte deine Truhe, probier ein Rätsel aus oder schau in die acht Welten.', [['start', 'Losspielen'], ['welten', 'Acht Welten'], ['bande', 'Bärenbande']])}
+  <section class="band cream" id="start"><div class="wrap sp"><div class="sp-k"><h2>Ich habe eine Truhe</h2><p>Die Nummer steht auf deiner Karte und unter dem QR-Code.</p>${Start.nummer('')}</div><div class="sp-k sp-g"><div><h2>Einfach mal probieren</h2><p>Das erste Rätsel aus Professor Zottels Labor ist gratis.</p><a class="btn" href="#probe">Gratis spielen</a></div><img src="img/labor.webp" alt=""></div></div></section>
+  <section class="band" id="welten"><div class="wrap"><h2>Acht Bären, acht Welten</h2><p>In jeder Truhe wartet ein anderes Abenteuer.</p><div class="worlds">${IDS.map((x, i) => `<button data-a="${i ? 'zu' : 'probe'}" data-w="${x}" class="world ${i ? '' : 'on'}" style="background:${W[x].karte}"><h3>${W[x].titel}</h3><p>${W[x].kurz}</p><img src="img/${x}.webp" alt="" loading="lazy">${i ? '<span class="zu"></span>' : ''}<b class="tag">${i ? SCHLOSS + 'In der Truhe' : 'Anspielen'}</b></button>`).join('')}</div></div></section>
+  <section class="band cream" id="bande"><div class="wrap"><h2>Deine Bärenbande</h2><p>Unter jeder Bärenfigur und in jeder Abenteuertruhe steckt ein geheimer Code. Er schaltet ein Bonusrätsel frei und bringt den Bären in deine Sammlung. Hast du alle acht, öffnet sich die letzte Tür.</p><div class="seals">${IDS.map(x => `<div class="seal ${got[x] ? 'got' : ''}"><img src="img/${x}-kopf.webp" alt="${got[x] ? W[x].host + ' gesammelt' : 'Noch nicht gesammelt'}" loading="lazy"></div>`).join('')}</div>${all ? '<div class="acts"><a class="btn" href="#finale">Die letzte Tür öffnen</a></div>' : ''}</div></section>${FUSS}`;
+  anmelden();
+}
+/* Bereich 2: alles zu den Produkten */
+function truhen() {
+  chest = S = X = null; theme('labor'); document.title = 'Truhen – Pawdlock';
+  app.innerHTML = `${Start.seite('truhen', 'Truhen', 'Schau dir alles an, dreh es in 3D und gestalte deine eigene. Kaufen kannst du auf Etsy.', [['linie', 'Alle Produkte'], ['bau', 'Selber gestalten'], ['kaufen', 'Wo kaufen?']])}${Start.linie()}${Start.bau()}${Start.kaufen()}${FUSS}`;
+  Start.start(false);
 }
 function route() {
   const h = location.hash.slice(1); scrollTo(0, 0); save();
-  if (!h) return home(); if (h === 'finale') return finale(); if (h === 'probe') return probe();
+  if (!h) return home(); if (h === 'finale') return finale(); if (h === 'probe') return probe(); if (h === 'spielwiese') return spielwiese(); if (h === 'truhen') return truhen();
   const t = KB.read(h);
   if (!t) return home('Dieser Code ist unvollständig oder beschädigt. Scanne ihn nochmals oder tippe die Nummer ein.');
   if (t.type === 'bear') return bonus(t); if (t.type === 'akte') return akte(t);
@@ -48,14 +59,15 @@ function probe() {
 function neugier() {
   const p = P[3], n = p.n;
   $('#m').innerHTML = `<div class="wrap tz"><div><h1>Ein Dieb war im Labor!</h1><p style="font-size:19px;margin-top:14px">Der Kühlschrank ist offen, und jetzt merkt es auch der Professor: Sein Rezept mit dem Truhencode ist weg. Sechs Bären waren letzte Nacht hier. <b>Einer von ihnen war es.</b></p><div class="verd">${p.cast.slice(0, 6).map(b => `<span style="background:${b.bg}">${face(b.id)}</span>`).join('')}</div>
-  <p>Wer es war, erfährst du nur mit einer echten Truhe. Am Ende drehst du drei Ziffern ins Schloss, ziehst den Riegel, und der Deckel geht auf.</p><div class="acts"><button class="btn" data-a="hin" data-w="so">Die Truhe ansehen</button><button class="btn alt" data-a="hin" data-w="f">Ich habe eine Nummer</button></div></div>
+  <p>Wer es war, erfährst du nur mit einer echten Truhe. Am Ende drehst du drei Ziffern ins Schloss, ziehst den Riegel, und der Deckel geht auf.</p><div class="acts"><button class="btn" data-a="hin" data-w="linie">Die Truhen ansehen</button><button class="btn alt" data-a="hin" data-w="f">Ich habe eine Nummer</button></div></div>
   <div><div class="fall">${Art.plan(p, () => '')}<div><b>Wer hat das<br>Rezept gestohlen?</b></div></div><ul class="fehlt">${[w.kap[1].titel, w.kap[2].titel, 'Der Krimi mit sechs Verdächtigen', 'Der Codezettel', 'Die Truhe und was darin steckt'].map(t => `<li>${SCHLOSS}${t}</li>`).join('')}</ul></div></div>`;
 }
 function blick(x) {
-  const V = W[x]; $('dialog')?.remove(); document.body.insertAdjacentHTML('beforeend', `<dialog aria-labelledby="dt"><div class="dk" style="background:${V.karte}"><h2 id="dt">${V.titel}</h2><p>«${V.intro[1]}»</p><img src="img/${x}.webp" alt="${V.host}"></div><div class="du"><b>Das wartet in dieser Truhe</b><ul>${[...V.kap.map(k => k.titel), 'Ein Krimi: ' + V.krimi[0]].map(t => `<li>${SCHLOSS}${t}</li>`).join('')}</ul><p>Diese Welt öffnet sich mit der Nummer oder dem QR-Code deiner Truhe.</p><div class="acts"><button class="btn small" data-d="nr">Ich habe eine Nummer</button><button class="btn alt small" data-d="x">Schliessen</button></div></div></dialog>`);
-  const d = $('dialog'); d.onclick = e => { const b = e.target.closest('[data-d]'); if (e.target !== d && !b) return; d.close(); if (b?.dataset.d === 'nr') hin('f'); }; d.onclose = () => d.remove(); d.showModal();
+  const V = W[x]; $('dialog')?.remove(); document.body.insertAdjacentHTML('beforeend', `<dialog aria-labelledby="dt"><div class="dk" style="background:${V.karte}"><h2 id="dt">${V.titel}</h2><p>«${V.intro[1]}»</p><img src="img/${x}.webp" alt="${V.host}"></div><div class="du"><b>Das wartet in dieser Truhe</b><ul>${[...V.kap.map(k => k.titel), 'Ein Krimi: ' + V.krimi[0]].map(t => `<li>${SCHLOSS}${t}</li>`).join('')}</ul><p>Diese Welt öffnet sich mit der Nummer oder dem QR-Code deiner Truhe.</p><div class="acts"><button class="btn small" data-d="bau">Diese Truhe gestalten</button><button class="btn alt small" data-d="nr">Ich habe eine Nummer</button><button class="btn alt small" data-d="x">Schliessen</button></div></div></dialog>`);
+  const d = $('dialog'); d.onclick = e => { const b = e.target.closest('[data-d]'); if (e.target !== d && !b) return; d.close(); if (b?.dataset.d === 'nr') hin('f'); if (b?.dataset.d === 'bau') Start.waehle(x); }; d.onclose = () => d.remove(); d.showModal();
 }
-const hin = id => { const g = () => { const e = $('#' + id); e?.scrollIntoView({ block: id === 'f' ? 'center' : 'start', behavior: smooth() }); if (id === 'f') $('#nr').focus({ preventScroll: true }); }; if ($('#' + id)) g(); else { location.hash = ''; setTimeout(g, 120); } };
+const SEITE = { linie: 'truhen', bau: 'truhen', kaufen: 'truhen', welten: 'spielwiese', bande: 'spielwiese', f: 'spielwiese' };
+const hin = id => { const g = () => { const e = $('#' + id); e?.scrollIntoView({ block: id === 'f' ? 'center' : 'start', behavior: smooth() }); if (id === 'f') $('#nr').focus({ preventScroll: true }); }; if ($('#' + id)) g(); else { location.hash = SEITE[id] || ''; setTimeout(g, 140); } };
 setInterval(() => { if (S && S.ch > 0 && S.ch < 6 && !document.hidden) { S.secs++; const t = $('#time'); if (t) t.textContent = clock(S.secs); if (S.secs % 5 === 0) save(); } }, 1000);
 
 /* ---------- Rahmen ---------- */
@@ -175,7 +187,8 @@ function note() {
 }
 function end() {
   const code = KB.unlock(chest, KB.answers(P)), h = S.hints.reduce((a, b) => a + b, 0);
-  $('#m').innerHTML = `<section class="intro">${Art.scene(chest.world)}<div class="wrap" style="display:block"><div class="end" style="position:relative"><h1>Geknackt!</h1>${Art.chest(true, [...code], chest.world)}<div class="digits" aria-label="Dein Code">${code}</div><p style="font-size:20px;margin-top:12px">Stell die drei Ziffern am Schloss ein, zieh den Riegel nach links und öffne den Deckel.</p><div class="facts"><div><b>${clock(S.secs)}</b>Minuten</div><div><b>${h}</b>${h === 1 ? 'Tipp' : 'Tipps'}</div></div><p>«${w.ende}»<br>${w.host}</p><div class="acts" style="justify-content:center"><button class="btn alt" data-a="again">Nochmals spielen</button></div></div></div></section>`;
+  $('#m').innerHTML = `<section class="intro">${Art.scene(chest.world)}<div class="wrap" style="display:block"><div class="end" style="position:relative"><h1>Geknackt!</h1><div class="end-3d" id="e3">${Art.chest(true, [...code], chest.world)}</div><div class="digits" aria-label="Dein Code">${code}</div><p style="font-size:20px;margin-top:12px">Stell die drei Ziffern am Schloss ein, zieh den Riegel nach links und öffne den Deckel.</p><div class="facts"><div><b>${clock(S.secs)}</b>Minuten</div><div><b>${h}</b>${h === 1 ? 'Tipp' : 'Tipps'}</div></div><p>«${w.ende}»<br>${w.host}</p><div class="acts" style="justify-content:center"><button class="btn alt" data-a="again">Nochmals spielen</button></div></div></div></section>`;
+  Start.schluss($('#e3'), code, chest.world);
 }
 function hints() {
   if (isDone() || !X.tips) return; const n = S.hints[S.ch - 1], T = X.tips();
