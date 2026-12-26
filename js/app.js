@@ -4,6 +4,7 @@ const $ = (s, r = document) => r.querySelector(s), app = $('#app'), W = KBW.WELT
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const PROBE = KB.makeChest('labor', 'PR8BE', '000'), SCHLOSS = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M6 13V8a6 6 0 0 1 12 0v5" fill="none" stroke="currentColor" stroke-width="4"/><rect x="2" y="12" width="20" height="14" rx="4" fill="currentColor"/></svg>';   // Probe: nur das erste Kapitel, führt zu keinem echten Code
 const COL = ['#ffb800', '#7fd6b0', '#ff7a5c', '#8fc4ff', '#fff3dc'];
+let DG = null;      // digitale Truhe: { n, v, m } aus dem Link
 let chest = null, P = null, S = null, w = null, X = null;      // X = laufendes Kapitel { p, d, won }
 const theme = id => { const f = W[id].farbe, r = document.documentElement.style; for (const k in f) r.setProperty('--' + k, f[k]); $('meta[name=theme-color]')?.setAttribute('content', f.deep); };
 const face = (id, extra = '') => `<img src="img/${id}-kopf.webp" alt="" ${extra}>`;
@@ -28,8 +29,9 @@ function home(err = '') {
 /* Bereich 1: alles zum Spielen */
 function spielwiese() {
   chest = S = X = null; theme('labor'); document.title = 'Spielwiese – Pawdlock'; const got = store.get('kb-baeren', {}), all = IDS.every(x => got[x]);
-  app.innerHTML = `${Start.seite('spielwiese', 'Spielwiese', 'Hier wird geknobelt. Starte deine Truhe, probier ein Rätsel aus oder schau in die acht Welten.', [['start', 'Losspielen'], ['welten', 'Acht Welten'], ['bande', 'Bärenbande']])}
+  app.innerHTML = `${Start.seite('spielwiese', 'Spielwiese', 'Hier wird geknobelt. Starte deine Truhe, probier ein Rätsel aus oder schau in die acht Welten.', [['start', 'Losspielen'], ['digi', 'Digitale Truhe'], ['welten', 'Acht Welten'], ['bande', 'Bärenbande']])}
   <section class="band cream" id="start"><div class="wrap sp"><div class="sp-k"><h2>Ich habe eine Truhe</h2><p>Die Nummer steht auf deiner Karte und unter dem QR-Code.</p>${Start.nummer('')}</div><div class="sp-k sp-g"><div><h2>Einfach mal probieren</h2><p>Das erste Rätsel aus Professor Zottels Labor ist gratis.</p><a class="btn" href="#probe">Gratis spielen</a></div><img src="img/labor.webp" alt=""></div></div></section>
+  <section class="band digi" id="digi"><div class="wrap"><div><h2>Die digitale Truhe</h2><p>Kein Warten auf die Post: fünf Rätsel, ein Zahlenschloss zum Drehen und ein Geheimfach, alles am Bildschirm. Du kannst sie selber knacken oder mit einer Nachricht verschenken.</p><div class="acts"><a class="btn" href="#digital">Zur digitalen Truhe</a></div></div><img src="img/linie-digital.webp" alt="Truhe auf einem Handy" loading="lazy"></div></section>
   <section class="band" id="welten"><div class="wrap"><h2>Acht Bären, acht Welten</h2><p>In jeder Truhe wartet ein anderes Abenteuer.</p><div class="worlds">${IDS.map((x, i) => `<button data-a="${i ? 'zu' : 'probe'}" data-w="${x}" class="world ${i ? '' : 'on'}" style="background:${W[x].karte}"><h3>${W[x].titel}</h3><p>${W[x].kurz}</p><img src="img/${x}.webp" alt="" loading="lazy">${i ? '<span class="zu"></span>' : ''}<b class="tag">${i ? SCHLOSS + 'In der Truhe' : 'Anspielen'}</b></button>`).join('')}</div></div></section>
   <section class="band cream" id="bande"><div class="wrap"><h2>Deine Bärenbande</h2><p>Unter jeder Bärenfigur und in jeder Abenteuertruhe steckt ein geheimer Code. Er schaltet ein Bonusrätsel frei und bringt den Bären in deine Sammlung. Hast du alle acht, öffnet sich die letzte Tür.</p><div class="seals">${IDS.map(x => `<div class="seal ${got[x] ? 'got' : ''}"><img src="img/${x}-kopf.webp" alt="${got[x] ? W[x].host + ' gesammelt' : 'Noch nicht gesammelt'}" loading="lazy"></div>`).join('')}</div>${all ? '<div class="acts"><a class="btn" href="#finale">Die letzte Tür öffnen</a></div>' : ''}</div></section>${FUSS}`;
   anmelden();
@@ -37,18 +39,57 @@ function spielwiese() {
 /* Bereich 2: alles zu den Produkten */
 function truhen() {
   chest = S = X = null; theme('labor'); document.title = 'Truhen – Pawdlock';
-  app.innerHTML = `${Start.seite('truhen', 'Truhen', 'Schau dir alles an, dreh es in 3D und gestalte deine eigene. Kaufen kannst du auf Etsy.', [['linie', 'Alle Produkte'], ['bau', 'Selber gestalten'], ['kaufen', 'Wo kaufen?']])}${Start.linie()}${Start.bau()}${Start.kaufen()}${FUSS}`;
+  app.innerHTML = `${Start.seite('truhen', 'Truhen', 'Schau dir alles an, dreh es in 3D und gestalte deine eigene. Kaufen kannst du auf Etsy.', [['linie', 'Alle Produkte'], ['bau', 'Selber gestalten'], ['extras', 'Ideen'], ['kaufen', 'Wo kaufen?']])}${Start.linie()}${Start.bau()}${Start.extras()}${Start.kaufen()}${FUSS}`;
   Start.start(false);
 }
 function route() {
-  const h = location.hash.slice(1); scrollTo(0, 0); save();
-  if (!h) return home(); if (h === 'finale') return finale(); if (h === 'probe') return probe(); if (h === 'spielwiese') return spielwiese(); if (h === 'truhen') return truhen();
+  const [h, dz = ''] = location.hash.slice(1).split('~'); scrollTo(0, 0); save(); DG = dz[0] === 'd' ? Digital.auf(dz.slice(1)) : null;
+  if (!h) return home(); if (h === 'finale') return finale(); if (h === 'probe') return probe(); if (h === 'spielwiese') return spielwiese(); if (h === 'truhen') return truhen(); if (h === 'digital') return digital();
   const t = KB.read(h);
   if (!t) return home('Dieser Code ist unvollständig oder beschädigt. Scanne ihn nochmals oder tippe die Nummer ein.');
-  if (t.type === 'bear') return bonus(t); if (t.type === 'akte') return akte(t);
+  if (t.type === 'digital') return zugang(t); if (t.type === 'bear') return bonus(t); if (t.type === 'akte') return akte(t);
   chest = t; w = W[t.world]; theme(t.world); P = KB.puzzles(t.seed, t.world);
   const key = 'kb2-' + t.token; S = store.get(key, null) || { key, ch: 0, done: [], hints: [0, 0, 0, 0, 0], secs: 0, d: {}, off: {} };
   render();
+}
+/* ---------- Digitale Truhe ---------- */
+const sauber = t => (t || '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const digiBar = () => { document.title = 'Digitale Truhe – Pawdlock'; chest = S = X = null; };
+function digital() {
+  digiBar(); theme('labor');
+  app.innerHTML = `<header class="s-kopfz dg">${Start.nav('spielwiese')}<div class="wrap dg-b"><div><h1>Die digitale Truhe</h1><p>Fünf Rätsel führen zu drei Ziffern. Dreh sie ins Schloss, zieh den Riegel und schau nach, was unter dem doppelten Boden liegt.</p><form class="code" id="f"><input id="nr" aria-label="Zugangscode" placeholder="Zugangscode" autocomplete="off" maxlength="14"><button class="btn">Öffnen</button></form><p class="err" id="err" role="alert"></p><div class="acts"><a class="btn alt" href="#probe">Gratis anspielen</a><a class="btn alt" href="${SHOP.artikel.digital || SHOP.etsy}" target="_blank" rel="noopener">Auf Etsy ansehen</a></div></div><div class="dg-3d" id="d3"><img src="img/truhe-dunkel.webp" alt="" class="b-post"></div></div></header>
+  <section class="band cream"><div class="wrap"><h2>So geht es</h2><ol class="dg-s"><li><b>Code eingeben</b>Der Zugangscode steht im PDF, das du auf Etsy herunterlädst.</li><li><b>Welt wählen</b>Such dir einen der acht Bären aus. Seine Geschichte gehört dann zu deinem Code.</li><li><b>Spielen oder verschenken</b>Knack die Truhe selbst, oder schick sie mit Name und Nachricht weiter.</li><li><b>Immer neu</b>Jede Truhe bekommt eigene Rätsel und einen eigenen Code. Abschreiben geht nicht.</li></ol></div></section>${FUSS}`;
+  anmelden(); const z = [1, 4, 7]; Start.buehne($('#d3'), { ring: (i, r) => t3?.dreh(i, r) }).then(t => t3 = t); let t3 = null;
+}
+function zugang(t) {
+  digiBar(); const key = 'kb-zug-' + t.token, st = store.get(key, null) || { w: '', l: [] }; theme(st.w || 'labor'); let sel = st.w || '';
+  const kopf = (h, p) => `<header class="s-kopfz dg">${Start.nav('spielwiese')}<div class="wrap dg-b"><div><h1>${h}</h1><p>${p}</p></div><div class="dg-3d" id="d3"><img src="img/truhe-dunkel.webp" alt="" class="b-post"></div></div></header>`;
+  let t3 = null; const los = n => Start.buehne($('#d3'), { welt: sel || 'labor', name: n, ring: (i, r) => t3?.dreh(i, r) }).then(x => t3 = x);
+  if (!st.w) {
+    app.innerHTML = kopf('Welche Welt soll es sein?', 'Dein Code gilt für eine Welt. Tippe auf einen Bären und schau dir die Geschichte an.') + `<section class="band cream"><div class="wrap"><div class="w-welt dg-w">${IDS.map(x => `<button data-z="${x}" style="background:${W[x].karte}" aria-label="${W[x].titel}" aria-pressed="false">${face(x)}</button>`).join('')}</div><div class="dg-info" id="di"></div></div></section>${FUSS}`; los();
+    app.onclick = e => { const b = e.target.closest('[data-z],[data-ok]'); if (!b) return; if (b.dataset.ok) { st.w = sel; store.set(key, st); app.onclick = null; return zugang(t); }
+      sel = b.dataset.z; app.querySelectorAll('[data-z]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#di').innerHTML = `<h2>${W[sel].titel}</h2><p>${W[sel].intro[1]}</p><button class="btn" data-ok="1">Diese Welt nehmen</button>`; t3?.schild(sel); }; return;
+  }
+  app.innerHTML = kopf('Deine digitale Truhe', `${W[st.w].titel} gehört dir. Willst du selber knobeln oder jemandem eine Freude machen?`) + `<section class="band cream"><div class="wrap sp"><div class="sp-k sp-g"><div><h2>Selber spielen</h2><p>Du bekommst frische Rätsel. Den Code kennt niemand, auch du nicht.</p><button class="btn" data-z="ich">Neue Truhe öffnen</button></div><img src="img/${st.w}.webp" alt=""></div>
+  <form class="sp-k dg-f" id="gf"><h2>Verschenken</h2><label>Name auf dem Schild<input id="gn" maxlength="14" autocomplete="off" placeholder="z. B. FÜR LENA"></label><label>Von wem?<input id="gv" maxlength="24" autocomplete="off" placeholder="z. B. Jan"></label><label>Nachricht unter dem doppelten Boden<textarea id="gm" maxlength="240" rows="3" placeholder="Ein Gruss, ein Gutscheincode oder wo das Geschenk versteckt ist"></textarea></label><button class="btn">Geschenklink erstellen</button><div id="gl" role="status"></div></form></div>${st.l.length ? `<div class="wrap dg-l"><h2>Deine Truhen auf diesem Gerät</h2><ul>${st.l.map(x => `<li><a href="#${x.h}">${sauber(x.n) || 'Selber gespielt'}</a><span>${x.d}</span></li>`).join('')}</ul></div>` : ''}</section>${FUSS}`; los();
+  const merke = (h, n) => { st.l.unshift({ h, n, d: new Date().toLocaleDateString('de-CH') }); st.l.length = Math.min(st.l.length, 12); store.set(key, st); };
+  app.onclick = e => { const b = e.target.closest('[data-z],[data-g]'); if (!b) return; if (b.dataset.z === 'ich') { const h = Digital.neu(st.w).t + '~d'; merke(h, ''); app.onclick = null; go(h); }
+    if (b.dataset.g) { const u = $('#gu').value, k = () => navigator.clipboard.writeText(u).then(() => { b.textContent = 'Kopiert'; }).catch(() => { $('#gu').select(); }); b.dataset.g === 'teil' && navigator.share ? navigator.share({ title: 'Eine Truhe für dich', text: 'Ich habe eine verschlossene Truhe für dich. Bekommst du sie auf?', url: u }).catch(() => {}) : k(); } };
+  $('#gn').oninput = e => t3?.schild(st.w, e.target.value.trim().toLocaleUpperCase('de-CH'));
+  $('#gf').onsubmit = e => { e.preventDefault(); const o = { n: $('#gn').value.trim(), v: $('#gv').value.trim(), m: $('#gm').value.trim() }, c = Digital.neu(st.w), h = c.t + '~d' + Digital.pack(o); merke(h, o.n || 'Geschenk');
+    $('#gl').innerHTML = `<label>Diesen Link verschicken<input id="gu" readonly value="${location.origin + location.pathname}#${h}"></label><div class="acts"><button type="button" class="btn small" data-g="kopie">Link kopieren</button>${navigator.share ? '<button type="button" class="btn alt small" data-g="teil">Teilen</button>' : ''}</div><p>Nur für dich: Der Code ist <b>${c.code}</b>. Damit kannst du helfen, falls jemand nicht weiterkommt.</p><p class="klein">Name und Nachricht stecken im Link selbst und werden nirgends gespeichert. Schreib keine Passwörter hinein.</p>`; $('#gl').scrollIntoView({ block: 'nearest', behavior: smooth() }); };
+}
+function digiStart() {
+  $('#m').innerHTML = `<section class="dg-buehne"><div class="wrap dg-b"><div><h1>${DG.n ? sauber(DG.n) : w.titel}</h1><p>${DG.v ? `${sauber(DG.v)} hat dir eine verschlossene Truhe geschickt.` : 'Diese Truhe ist verschlossen.'} Drei Ziffern öffnen sie.</p><p>«${w.intro[1]}»</p><button class="btn" data-a="start">${w.los}</button></div><div class="dg-3d" id="d3"><img src="img/truhe-dunkel.webp" alt="" class="b-post"></div></div></section>`;
+  let t3 = null; Start.buehne($('#d3'), { welt: chest.world, name: DG.n, ring: (i, r) => t3?.dreh(i, r) }).then(t => t3 = t);
+}
+function digiEnde() {
+  const code = KB.unlock(chest, KB.answers(P)), hz = S.hints.reduce((a, b) => a + b, 0), A2 = KB.akte(chest.world, chest.seed), ak = KB.makeAkte(chest.world, chest.seed); store.set('kb-digi-' + ak, { c: KB.chiffre(A2.wort, code) });
+  $('#m').innerHTML = `<section class="dg-buehne ende"><div class="wrap dg-b"><div id="dt"></div><div class="dg-3d" id="d3"><img src="img/truhe-dunkel.webp" alt="" class="b-post"></div></div></section>`; let t3 = null;
+  const zeig = () => { $('#dt').innerHTML = !S.geh ? `<h1>Geknackt!</h1><p>${clock(S.secs)} Minuten, ${hz} ${hz === 1 ? 'Tipp' : 'Tipps'}. Aber die Truhe ist leer. Nur ein Chip liegt darin.</p><button class="btn" id="dc">Mit dem Chip nachschauen</button>`
+      : `<h1>Doch nicht leer!</h1>${DG.m ? `<div class="brief"><b>Für dich</b><p>${sauber(DG.m).replace(/\n/g, '<br>')}</p>${DG.v ? `<i>${sauber(DG.v)}</i>` : ''}</div>` : ''}<div class="brief akt"><b>Geheimakte</b><p>«${w.ende}» Darunter steht ein verschlüsseltes Wort:</p><strong>${KB.chiffre(A2.wort, code)}</strong></div><div class="acts"><a class="btn" href="#${ak}">Zweiten Fall lösen</a><button class="btn alt" data-a="again">Nochmals spielen</button></div>`;
+    $('#dc') && ($('#dc').onclick = () => { S.geh = 1; save(); t3?.geheim(1); setTimeout(zeig, t3 ? 1500 : 0); }); };
+  zeig(); Start.buehne($('#d3'), { welt: chest.world, name: DG.n, code: [...code].map(Number), auf: true, weit: 1.2, gruss: !!DG.m }).then(t => { t3 = t; if (S.geh) setTimeout(() => t?.geheim(1), 900); });
 }
 /* ---------- Anspielen: ein Kapitel, dann der Cliffhanger ---------- */
 function probe() {
@@ -66,7 +107,7 @@ function blick(x) {
   const V = W[x]; $('dialog')?.remove(); document.body.insertAdjacentHTML('beforeend', `<dialog aria-labelledby="dt"><div class="dk" style="background:${V.karte}"><h2 id="dt">${V.titel}</h2><p>«${V.intro[1]}»</p><img src="img/${x}.webp" alt="${V.host}"></div><div class="du"><b>Das wartet in dieser Truhe</b><ul>${[...V.kap.map(k => k.titel), 'Ein Krimi: ' + V.krimi[0]].map(t => `<li>${SCHLOSS}${t}</li>`).join('')}</ul><p>Diese Welt öffnet sich mit der Nummer oder dem QR-Code deiner Truhe.</p><div class="acts"><button class="btn small" data-d="bau">Diese Truhe gestalten</button><button class="btn alt small" data-d="nr">Ich habe eine Nummer</button><button class="btn alt small" data-d="x">Schliessen</button></div></div></dialog>`);
   const d = $('dialog'); d.onclick = e => { const b = e.target.closest('[data-d]'); if (e.target !== d && !b) return; d.close(); if (b?.dataset.d === 'nr') hin('f'); if (b?.dataset.d === 'bau') Start.waehle(x); }; d.onclose = () => d.remove(); d.showModal();
 }
-const SEITE = { linie: 'truhen', bau: 'truhen', kaufen: 'truhen', welten: 'spielwiese', bande: 'spielwiese', f: 'spielwiese' };
+const SEITE = { linie: 'truhen', bau: 'truhen', kaufen: 'truhen', welten: 'spielwiese', bande: 'spielwiese', digi: 'spielwiese', extras: 'truhen', f: 'spielwiese' };
 const hin = id => { const g = () => { const e = $('#' + id); e?.scrollIntoView({ block: id === 'f' ? 'center' : 'start', behavior: smooth() }); if (id === 'f') $('#nr').focus({ preventScroll: true }); }; if ($('#' + id)) g(); else { location.hash = SEITE[id] || ''; setTimeout(g, 140); } };
 setInterval(() => { if (S && S.ch > 0 && S.ch < 6 && !document.hidden) { S.secs++; const t = $('#time'); if (t) t.textContent = clock(S.secs); if (S.secs % 5 === 0) save(); } }, 1000);
 
@@ -78,7 +119,7 @@ function render() {
   if (S.akte) return siegel();
   document.title = 'Pawdlock – ' + w.titel; const c = S.ch, id = chest.world;
   app.innerHTML = `<div class="game">${bar(id, `<div class="prog" role="img" aria-label="${S.done.length} von 5 Kapiteln gelöst">${prog()}</div>`, clock(S.secs))}<main id="m"></main></div>`;
-  if (c === 0) return intro(); if (S.probe && c > 1) return neugier(); if (c === 6) return end();
+  if (c === 0) return DG ? digiStart() : intro(); if (S.probe && c > 1) return neugier(); if (c === 6) return DG ? digiEnde() : end();
   const p = P[c - 1], k = w.kap[c - 1]; X = { p, k, d: S.d[c] ||= {}, done: () => S.done.includes(c) };
   if (c < 4) { layout(id, k.titel, k.text, k.regel); KIND[k.art](); if (isDone()) X.win(); hints(); }
   else if (c === 4) { X.win = () => solved('Erwischt!', `${p.cast[p.thief].name} war allein mit dem Tatort ${p.rooms[p.crime].im} und rückt den Codezettel heraus.`); layout(id, ...w.krimi); crime(); }
@@ -182,7 +223,8 @@ function note() {
   d.v ||= [0, 0, 0]; d.no ||= [];
   const txt = c => !c.hit && !c.near ? 'Keine Ziffer stimmt.' : [c.hit ? `${z(c.hit)} am richtigen Platz.` : '', c.near ? `${z(c.near)} richtig, aber am falschen Platz.` : ''].join(' ');
   $('#board').innerHTML = `<div class="slip">${N.clues.map(c => `<div><b>${c.g}</b><span>${txt(c)}</span></div>`).join('')}</div><div class="pad" role="group" aria-label="Notizen: Ziffern streichen">${[...'0123456789'].map(x => `<button data-a="no" data-i="${x}" class="${d.no.includes(x) ? 'off' : ''}" aria-pressed="${d.no.includes(x)}">${x}</button>`).join('')}</div><div class="dials">${d.v.map((x, i) => `<div class="dial"><button data-a="du" data-i="${i}" aria-label="Ring ${i + 1} hoch">+</button><output id="d${i}">${x}</output><button data-a="dd" data-i="${i}" aria-label="Ring ${i + 1} runter">–</button></div>`).join('')}</div>${foot('Code prüfen')}`;
-  X.check = () => d.v.join('') === code; X.win = () => { if (!S.done.includes(5)) S.done.push(5); S.ch = 6; save(); render(); scrollTo(0, 0); }; X.bad = 'Klemmt. Dieser Code widerspricht mindestens einer Zeile.'; X.tip = null;
+  if (DG) { $('.dials').insertAdjacentHTML('beforebegin', '<div class="dg-3d klein" id="d3"></div>'); $('.board .acts .btn').textContent = 'Riegel ziehen'; Start.buehne($('#d3'), { welt: chest.world, name: DG.n, code: d.v, ring: (i, r) => act[r > 0 ? 'du' : 'dd'](null, i) }).then(t => { X.t = t; }); }
+  X.check = () => { const ok = d.v.join('') === code; if (!ok) X.t?.ruettle(); return ok; }; X.win = () => { if (!S.done.includes(5)) S.done.push(5); S.ch = 6; save(); render(); scrollTo(0, 0); }; X.bad = 'Klemmt. Dieser Code widerspricht mindestens einer Zeile.'; X.tip = null;
   X.tips = () => [`Diese Ziffern kommen nicht vor: ${[...'0123456789'].filter(x => !code.includes(x)).slice(0, 4).join(', ')}.`, `Die erste Ziffer ist ${code[0]}.`, `Der Code ist ${code}.`];
 }
 function end() {
@@ -233,8 +275,8 @@ function siegel() {
   X = { d: S.d[c] ||= {}, done: () => S.done.includes(c) }; [kennwort, bild, luegen][c - 1](); if (isDone()) X.win(); hints();
 }
 function kennwort() {
-  const n = A.wort.length; X.win = () => solved('Das erste Siegel bricht', `«${A.wort}» war das Kennwort. In der Akte liegt ein Foto. Leider in Einzelteilen.`);
-  layout(chest.world, 'Das Kennwort', `Du bist also in der Akte. ${A.dieb.name} hat alles zugegeben, war aber nicht allein. Wer weiterlesen will, braucht das Kennwort von deinem Papier.`, 'Auf der Geheimakte aus deiner Truhe steht ein verschlüsseltes Wort. Was die Truhe geöffnet hat, öffnet auch dieses Wort.');
+  const n = A.wort.length, dg = store.get('kb-digi-' + chest.token, null); X.win = () => solved('Das erste Siegel bricht', `«${A.wort}» war das Kennwort. In der Akte liegt ein Foto. Leider in Einzelteilen.`);
+  layout(chest.world, 'Das Kennwort', `Du bist also in der Akte. ${A.dieb.name} hat alles zugegeben, war aber nicht allein. Wer weiterlesen will, braucht das Kennwort${dg ? '. Unter dem doppelten Boden stand: <b class="chif">' + dg.c + '</b>' : ' von deinem Papier.'}`, (dg ? '' : 'Auf der Geheimakte aus deiner Truhe steht ein verschlüsseltes Wort. ') + ' Was die Truhe geöffnet hat, öffnet auch dieses Wort.');
   $('#board').innerHTML = `<form class="kenn" id="kf"><label for="kw">Kennwort mit ${n} Buchstaben</label><input id="kw" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="${n + 3}" value="${X.d.v || ''}" ${isDone() ? 'disabled' : ''}></form>${foot('Siegel brechen')}`;
   const rein = v => v.toUpperCase().replace(/[^A-Z]/g, ''); $('#kw').oninput = e => { X.d.v = rein(e.target.value); }; $('#kf').onsubmit = e => { e.preventDefault(); act.check(); };
   X.check = () => rein($('#kw').value) === A.wort; X.bad = 'Das Siegel hält. Prüfe Buchstabe für Buchstabe.'; X.tip = null;
@@ -298,10 +340,10 @@ const act = {
   ck() { const m = KB.crimeCheck(X.p, X.d.at); if (m) say(m); else { X.d.ask = true; X.draw(); } },
   ca(b, i) { if (isDone()) return; i === X.p.thief ? win() : say(`${X.p.names[i]} war nicht beim Tatort. Schau auf den Raum mit dem roten Zettel.`); },
   no(b, i) { const d = X.d, x = String(i); d.no = d.no.includes(x) ? d.no.filter(v => v !== x) : [...d.no, x]; b.classList.toggle('off'); b.setAttribute('aria-pressed', d.no.includes(x)); },
-  du(b, i) { const v = X.d.v; v[i] = (v[i] + 1) % 10; step('d', i, v[i]); }, dd(b, i) { const v = X.d.v; v[i] = (v[i] + 9) % 10; step('d', i, v[i]); }
+  du(b, i) { const v = X.d.v; v[i] = (v[i] + 1) % 10; step('d', i, v[i]); X.t?.dreh(i, 1); }, dd(b, i) { const v = X.d.v; v[i] = (v[i] + 9) % 10; step('d', i, v[i]); X.t?.dreh(i, -1); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; act[b.dataset.a](b, +b.dataset.i); save(); });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.hit')) { e.preventDefault(); const i = e.target.dataset.i; e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); $(`.hit[data-i="${i}"]`)?.focus(); } });
-addEventListener('hashchange', () => { app.onclick = null; route(); });
+addEventListener('hashchange', () => { $('dialog')?.remove(); app.onclick = null; route(); });
 route();
 }

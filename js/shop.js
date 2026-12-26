@@ -6,5 +6,5 @@ const SHOP = {
   offen: false,          // true, sobald der erste Artikel auf Etsy online ist
   etsy: 'https://www.etsy.com/shop/Pawdlock',
   mail: 'info@pawdlock.com',
-  artikel: { truhe: '', abenteuer: '', premium: '', baer: '' },
+  artikel: { truhe: '', abenteuer: '', premium: '', ultra: '', digital: '', baer: '' },
 };
