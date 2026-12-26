@@ -16,7 +16,7 @@ const save = () => { if (S) store.set(S.key, S); };
 const say = t => { const m = $('#msg'); if (m) { m.textContent = t; if (t) shake($('#board')); } };
 
 /* ---------- Start ---------- */
-const FUSS = `<footer><div class="wrap"><nav aria-label="Fussbereich"><a href="#">Start</a><a href="#spielwiese">Spielwiese</a><a href="#truhen">Truhen</a><a href="${SHOP.etsy}" target="_blank" rel="noopener">Etsy-Shop</a><a href="mailto:${SHOP.mail}">${SHOP.mail}</a></nav><p>Gespielt wird hier, verkauft wird auf Etsy. Pawdlock speichert deinen Spielstand nur auf deinem Gerät. Keine Anmeldung, kein Tracking.</p></div></footer>`;
+const FUSS = `<footer><div class="wrap"><nav aria-label="Fussbereich"><a href="#">Start</a><a href="#spielwiese">Spielwiese</a><a href="#truhen">Produkte</a><a href="${SHOP.etsy}" target="_blank" rel="noopener">Etsy-Shop</a><a href="mailto:${SHOP.mail}">${SHOP.mail}</a></nav><p>Gespielt wird hier, verkauft wird auf Etsy. Pawdlock speichert deinen Spielstand nur auf deinem Gerät. Keine Anmeldung, kein Tracking.</p></div></footer>`;
 const anmelden = () => { $('#f').onsubmit = e => { e.preventDefault(); const t = KB.read($('#nr').value); if (!t) { $('#err').textContent = 'Diese Nummer gibt es nicht. Bitte prüfe die zehn Zeichen.'; shake($('#f')); } else go(t.token); }; };
 /* Startseite: Bühne, Übersicht, Ablauf, Kaufhinweis */
 function home(err = '') {
@@ -38,8 +38,8 @@ function spielwiese() {
 }
 /* Bereich 2: alles zu den Produkten */
 function truhen() {
-  chest = S = X = null; theme('labor'); document.title = 'Truhen – Pawdlock';
-  app.innerHTML = `${Start.seite('truhen', 'Truhen', 'Schau dir alles an, dreh es in 3D und gestalte deine eigene. Kaufen kannst du auf Etsy.', [['linie', 'Alle Produkte'], ['bau', 'Selber gestalten'], ['extras', 'Ideen'], ['kaufen', 'Wo kaufen?']])}${Start.linie()}${Start.bau()}${Start.extras()}${Start.kaufen()}${FUSS}`;
+  chest = S = X = null; theme('labor'); document.title = 'Produkte – Pawdlock';
+  app.innerHTML = `${Start.seite('truhen', 'Produkte', 'Truhe, Bären oder Sets: Wähle aus, dreh es in 3D und gestalte selber. Kaufen kannst du auf Etsy.', [['linie', 'Truhe, Bären, Sets'], ['bau', 'Selber gestalten'], ['extras', 'Ideen'], ['kaufen', 'Wo kaufen?']])}${Start.linie()}${Start.bau()}${Start.extras()}${Start.kaufen()}${FUSS}`;
   Start.start(false);
 }
 function route() {
