@@ -237,19 +237,20 @@ function hints() {
   $('#hint').innerHTML = `<div class="acts">${n < 3 ? `<button class="btn alt small" data-a="tip">${['Tipp zeigen', 'Zweiter Tipp', 'Lösung zeigen'][n]}</button>` : ''}</div>${T.slice(0, n).map(t => `<div class="tip">${t}</div>`).join('')}`;
 }
 /* ---------- Bonus und Finale ---------- */
+const atelierKopf = (t, nr, won) => `<section class="at-kopf"><div class="wrap dg-b"><div><h1>${W[t.world].host}</h1><p class="at-nr">Nr. ${nr} <small>von ${Digital.AUFLAGE}</small></p><p>Dieser Bär ist ein nummeriertes Einzelstück aus dem Pawdlock Atelier. ${won ? '«' + W[t.world].nachspiel + '»' : 'Lös das Rätsel, dann verrät er dir ein Geheimnis, das nur Besitzer eines Atelier-Bären erfahren.'}</p></div><div class="dg-3d" id="d3"></div></div></section>`;
 function bonus(t) {
-  save(); chest = S = X = null; const V = W[t.world]; theme(t.world); document.title = 'Pawdlock – Bonusrätsel'; const L = KB.lights(t.token), key = 'kb2-' + t.token, st = store.get(key, null) || { p: Array(25).fill(0) }; let tip = -1;
+  save(); chest = S = X = null; const V = W[t.world]; theme(t.world); document.title = 'Pawdlock – Bonusrätsel'; const L = KB.lights(t.token), key = 'kb2-' + t.token, st = store.get(key, null) || { p: Array(25).fill(0) }; let tip = -1; const nr = Digital.nummer(t);
   const draw = () => {
     const s = L.start.slice(); st.p.forEach((v, i) => v && KB.press(s, i)); const left = s.filter(x => x).length, won = !left; let all = false;
     if (won) { const g = store.get('kb-baeren', {}); g[t.world] = t.serial; store.set('kb-baeren', g); all = IDS.every(x => g[x]); }
-    app.innerHTML = `<div class="game">${bar(t.world, '<b style="margin:auto">Bonusrätsel</b>', '')}<div class="wrap level"><div class="lead">${face(t.world)}<div><h2>${won ? 'Willkommen in der Bande!' : 'Licht aus!'}</h2><p>${won ? V.host + ' gehört jetzt zu deiner Sammlung.' : V.bonus}</p></div></div>
+    const alt3 = $('#d3'); app.innerHTML = `<div class="game">${bar(t.world, `<b style="margin:auto">${nr ? 'Atelier-Bär' : 'Bonusrätsel'}</b>`, '')}${nr ? atelierKopf(t, nr, won) : ''}<div class="wrap level"><div class="lead">${face(t.world)}<div><h2>${won ? 'Willkommen in der Bande!' : 'Licht aus!'}</h2><p>${won ? V.host + ' gehört jetzt zu deiner Sammlung.' : V.bonus}</p></div></div>
     <div class="board" id="board">${won ? `<div class="won"><div><h3>Aus der Geheimakte</h3><p>«${V.akte}»</p></div><a class="btn" href="#${all ? 'finale' : ''}">${all ? 'Die letzte Tür öffnen' : 'Zur Sammlung'}</a></div>` : `<div class="lights">${s.map((v, i) => `<button data-l="${i}" class="${v ? 'on' : ''} ${tip === i ? 'tipon' : ''}" aria-label="Lampe ${i + 1}, ${v ? 'an' : 'aus'}"></button>`).join('')}</div><p class="msg" role="status">${left} ${left === 1 ? 'Lampe brennt' : 'Lampen brennen'} noch</p>`}</div>
-    <div class="paper"><h3>So geht es</h3><p style="margin:8px 0 0">Jede Lampe schaltet sich selbst und ihre direkten Nachbarn um: oben, unten, links und rechts.</p>${won ? '' : '<div class="acts"><button class="btn alt small" data-b="tip">Tipp zeigen</button><button class="btn alt small" data-b="re">Neu beginnen</button></div>'}</div></div></div>`;
+    <div class="paper"><h3>So geht es</h3><p style="margin:8px 0 0">Jede Lampe schaltet sich selbst und ihre direkten Nachbarn um: oben, unten, links und rechts.</p>${won ? '' : '<div class="acts"><button class="btn alt small" data-b="tip">Tipp zeigen</button><button class="btn alt small" data-b="re">Neu beginnen</button></div>'}</div></div></div>`; if (nr && alt3) $('#d3').replaceWith(alt3);
   };
   app.onclick = e => { const b = e.target.closest('[data-l],[data-b]'); if (!b) return;
     if (b.dataset.l) { st.p[b.dataset.l] ^= 1; tip = -1; } else if (b.dataset.b === 're') { st.p.fill(0); tip = -1; } else tip = [...Array(25).keys()].find(i => (L.sol.includes(i) ? 1 : 0) !== st.p[i]);
     store.set(key, st); draw(); };
-  draw();
+  draw(); if (nr) Start.figur($('#d3'), t.world);
 }
 function finale() {
   const g = store.get('kb-baeren', {}); if (!IDS.every(x => g[x])) return home('Die letzte Tür öffnet sich erst mit allen acht Bären.');

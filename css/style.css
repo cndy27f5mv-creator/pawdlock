@@ -259,9 +259,12 @@ footer nav{display:flex;flex-wrap:wrap;gap:4px 22px;margin-bottom:10px}footer na
 .brief{background:var(--cream);color:var(--ink);border:var(--b);border-radius:16px;padding:16px 18px;margin:16px 0;max-width:31em}.brief b{font:400 22px Lilita}.brief p{margin:6px 0 0;overflow-wrap:anywhere}.brief i{display:block;margin-top:8px}.brief strong{display:block;font:400 32px Lilita;letter-spacing:.12em;margin-top:8px}.chif{font:400 1.25em Lilita;letter-spacing:.1em}
 .digi{background:linear-gradient(120deg,#3a2f4d,#1f1a29)}.digi .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:30px;align-items:center}.digi img{width:100%;max-height:330px;object-fit:contain}
 .extras ul{list-style:none;padding:0;margin:20px 0;display:flex;flex-wrap:wrap;gap:10px}.extras li{border:2px dashed #a98a63;border-radius:14px;padding:11px 16px;font-weight:500}
-.l-ultra .l-bild{background:#c9a13b}.l-digital .l-bild{background:#3a2f4d}
+.l-atelier .l-bild{background:#241d30}.l-edition .l-bild{background:#5a1d2c}.l-atelier,.l-edition{border-color:#b98a1f;box-shadow:0 0 0 3px #b98a1f}.l-digital .l-bild{background:#3a2f4d}
 @media(max-width:860px){.dg-b,.digi .wrap{grid-template-columns:minmax(0,1fr);gap:8px}.dg-3d{height:330px}.dg-s{grid-template-columns:repeat(2,minmax(0,1fr))}.dg-w{grid-template-columns:repeat(4,minmax(0,1fr))!important}.dg-buehne{align-items:start}.digi img{max-height:240px}.dg-3d.klein{height:250px}}
 
 .dg .err:empty{display:none}.dg .acts{margin-top:18px}.ende .t3d{-webkit-mask:radial-gradient(closest-side,#000 82%,transparent);mask:radial-gradient(closest-side,#000 82%,transparent)}
 @media(max-width:860px){.ende .dg-3d{order:-1;height:290px}}
 @media(min-width:861px){.world.on img{max-height:56%}}
+
+.at-kopf{background:radial-gradient(circle at 72% 40%,#4a3d5c,#1a171f 70%);color:var(--cream);padding:24px 0}.at-kopf h1{font-size:clamp(36px,5vw,58px);line-height:1.02}.at-nr{font:400 40px Lilita;color:#f2c14e;margin:6px 0}.at-nr small{font:600 17px Rubik;color:var(--cream)}
+.at-kopf{margin-bottom:26px}
