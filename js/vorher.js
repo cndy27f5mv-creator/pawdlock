@@ -55,5 +55,5 @@ const Vorher = (() => {
     };
     $('#vw').onclick = e => { e.stopPropagation(); vor(); }; $('#vs').onclick = e => { e.stopPropagation(); ende(); }; $('#vb').onclick = vor; vor(); $('#vw').focus({ preventScroll: true });
   }
-  return { zeig, G };
+  return { zeig, G, D };
 })();

@@ -7,7 +7,7 @@ const Start = (() => {
     premium: { n: 'Premium-Set', f: 'Zum Verschenken und Sammeln', k: 'Geschenktruhe und passende Bärenfigur mit geheimem Bonusrätsel.', d: ['Alles aus der Geschenktruhe', 'Bärenfigur, etwa 12 cm hoch', 'Bonusrätsel unter dem Sockel', 'Knobelspiel Honigwabe'] },
     atelier: { n: 'Atelier-Bär', f: 'Nummeriert, höchstens 100 Stück pro Bär', k: 'Der Bär als runde Figur, 15 cm hoch. Du bemalst ihn selbst und machst ihn zum Einzelstück.', d: ['Runde Figur in Cremeweiss', 'Eigene Nummer und Echtheitszertifikat', 'Malset und Malvorlage', 'Bonusrätsel nur für Besitzer'] },
     edition: { n: 'Atelier-Edition', f: 'Das Sammlerset mit Truhe', k: 'Geschenktruhe und nummerierter Atelier-Bär aus derselben Welt. Erst knacken, dann malen.', d: ['Alles aus der Geschenktruhe', 'Atelier-Bär mit Nummer und Zertifikat', 'Malset und Malvorlage', 'Knobelspiel Honigwabe'] },
-    digital: { n: 'Digitale Truhe', f: 'Sofort losspielen', k: 'Rätseln, Code einstellen, Deckel auf. Alles am Bildschirm, auch als Geschenk mit deiner Nachricht.', d: ['Eine Welt nach deiner Wahl', 'Bei jedem Start neue Rätsel', '3D-Truhe mit Geheimfach', 'Zweiter Fall und Urkunde'], link: '#digital' },
+    digital: { n: 'Digitale Truhe', f: 'Zum Ausdrucken oder am Bildschirm', k: 'Zwei PDFs zum Herunterladen: Rätsel lösen, Papiertruhe falten, Geschenk hineinlegen. Dazu die Truhe in 3D.', d: ['Fünf Rätsel auf Papier und online', 'Papiertruhe mit Geheimfach', 'Fundstück zum Ausschneiden', 'Zugangscode für immer neue Truhen'], link: '#digital' },
     baer: { n: 'Bärenfigur', f: 'Zum Sammeln', k: 'Ein Bär zum Sammeln. Unter dem Sockel steckt ein Bonusrätsel.', d: ['Bärenfigur, etwa 12 cm hoch', 'In vier Farben gedruckt', 'Sockel mit Namen', 'Bonusrätsel im Browser'] },
   };
   /* Drei Gruppen, jede mit ihren Varianten: k = kurzer Name auf dem Knopf */
@@ -23,8 +23,8 @@ const Start = (() => {
   const spaeter = (f, ms) => wart.push(setTimeout(f, ms)), ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   const skript = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); });
   let holt = null;
-  const hole = () => holt ||= Promise.all([skript('js/truhe-modell.js?v=21'), skript('js/truhe3d.js?v=21'), document.fonts.load('40px Lilita')]);
-  const holB = {}, holU = w => holB[w] ||= skript(`js/figur-${w}.js?v=21`).catch(() => {});
+  const hole = () => holt ||= Promise.all([skript('js/truhe-modell.js?v=22'), skript('js/truhe3d.js?v=22'), document.fonts.load('40px Lilita')]);
+  const holB = {}, holU = w => holB[w] ||= skript(`js/figur-${w}.js?v=22`).catch(() => {});
   const lade3d = () => lade ||= (async () => { try { await hole(); return T = new Truhe3D(); } catch { document.documentElement.classList.add('ohne3d'); return null; } })();
 
   const PFEIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h11v11M19 5L6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
