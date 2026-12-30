@@ -25,8 +25,8 @@ const Start = (() => {
   const spaeter = (f, ms) => wart.push(setTimeout(f, ms)), ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   const skript = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); });
   let holt = null;
-  const hole = () => holt ||= Promise.all([skript('js/truhe-modell.js?v=30'), skript('js/truhe3d.js?v=30'), document.fonts.load('40px Lilita')]);
-  const holB = {}, holU = w => holB[w] ||= skript(`js/figur-${w}.js?v=30`).catch(() => {});
+  const hole = () => holt ||= Promise.all([skript('js/truhe-modell.js?v=31'), skript('js/truhe3d.js?v=31'), document.fonts.load('40px Lilita')]);
+  const holB = {}, holU = w => holB[w] ||= skript(`js/figur-${w}.js?v=31`).catch(() => {});
   const lade3d = () => lade ||= (async () => { try { await hole(); return T = new Truhe3D(); } catch { document.documentElement.classList.add('ohne3d'); return null; } })();
 
   const PFEIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h11v11M19 5L6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -65,7 +65,7 @@ const Start = (() => {
   /* ---------- Produktlinie ---------- */
   const wahlKn = (g, akt, tat) => `<div class="l-wahl" role="group" aria-label="${GRUPPE[g].frage}">${Object.entries(GRUPPE[g].arten).map(([a, t]) => `<button data-s="${tat}" data-v="${a}" aria-pressed="${a === akt}">${t}</button>`).join('')}</div>`;
   /* Umschalter Erwachsene oder Kids, gilt für die ganze Produktseite */
-  const werKn = () => `<div class="wer" role="group" aria-label="Für wen?"><button data-s="wer" data-v="gross" aria-pressed="${wahl.wer === 'gross'}"><img src="img/logo.svg" alt=""><span><b>Erwachsene</b>Knifflig, ab 14 Jahren</span></button><button class="wk" data-s="wer" data-v="kids" aria-pressed="${wahl.wer === 'kids'}"><img src="img/kids-symbol.svg" alt=""><span><b>Kids</b>Leicht, 7 bis 10 Jahre</span></button></div>`;
+  const werKn = () => `<div class="wer" role="group" aria-label="Für wen?"><button data-s="wer" data-v="gross" aria-pressed="${wahl.wer === 'gross'}"><img src="img/logo.svg" alt=""><span><b>Erwachsene</b>Normal oder knifflig, ab 14</span></button><button class="wk" data-s="wer" data-v="kids" aria-pressed="${wahl.wer === 'kids'}"><img src="img/kids-symbol.svg" alt=""><span><b>Kids</b>Leicht, 7 bis 10 Jahre</span></button></div>`;
   const linie = () => `<section class="band cream linie" id="linie"><div class="wrap"><h2>Für wen soll es sein?</h2>${werKn()}<p class="nk">Eine Truhe, einen Bären oder beides zusammen. Tippe auf eine Variante, um sie zu sehen.</p><div class="l-karten nk">${Object.entries(GRUPPE).map(([g, G]) => { const akt = zuletzt[g]; return `<article class="l-k" data-g="${g}" data-art="${akt}"><div class="l-bild">${Object.keys(G.arten).map(a => `<img src="img/linie-${a}.webp" alt="${ART[a].n} als 3D-Bild" class="${a === akt ? 'an' : ''}" data-p="${a}">`).join('')}</div><div class="l-kopf"><h3>${G.n}</h3><p>${G.satz}</p>${wahlKn(g, akt, 'variante')}</div><div class="l-felder">${Object.keys(G.arten).map(a => `<div class="l-txt ${a === akt ? 'an' : ''}" data-p="${a}"><h4>${ART[a].n}</h4><b>${ART[a].f}</b><p>${ART[a].k}</p>${STUFE(a)}<ul>${ART[a].d.map(t => `<li>${t}</li>`).join('')}</ul>${ART[a].link ? `<a class="btn small" href="${ART[a].link}">Digital ansehen</a>` : `<button class="btn small" data-s="zeige" data-v="${a}">In 3D gestalten</button>`}</div>`).join('')}</div></article>`; }).join('')}</div></div></section>`;
 
   /* ---------- Truhe gestalten ---------- */
