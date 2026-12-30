@@ -25,8 +25,8 @@ const Start = (() => {
   const spaeter = (f, ms) => wart.push(setTimeout(f, ms)), ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   const skript = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); });
   let holt = null;
-  const hole = () => holt ||= Promise.all([skript('js/truhe-modell.js?v=31'), skript('js/truhe3d.js?v=31'), document.fonts.load('40px Lilita')]);
-  const holB = {}, holU = w => holB[w] ||= skript(`js/figur-${w}.js?v=31`).catch(() => {});
+  const hole = () => holt ||= Promise.all([skript('js/truhe-modell.js?v=32'), skript('js/truhe3d.js?v=32'), document.fonts.load('40px Lilita')]);
+  const holB = {}, holU = w => holB[w] ||= skript(`js/figur-${w}.js?v=32`).catch(() => {});
   const lade3d = () => lade ||= (async () => { try { await hole(); return T = new Truhe3D(); } catch { document.documentElement.classList.add('ohne3d'); return null; } })();
 
   const PFEIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h11v11M19 5L6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -38,7 +38,7 @@ const Start = (() => {
   <div class="b-baeren" id="bb" aria-hidden="true">${IDS.map((x, i) => `<button data-s="baer" data-w="${x}" tabindex="-1" style="--i:${i};background:${W[x].karte}" aria-label="${W[x].host}: Truhe ansehen"><img src="img/${x}-kopf.webp" alt=""></button>`).join('')}</div>
   <div class="b-knack" id="kn"></div></header>`;
   const wohin = err => `<section class="ueb" id="ueb"><div class="wrap"><h2>Wohin möchtest du?</h2><p>Auf dieser Seite wird gespielt und gestaltet. Kaufen kannst du in unserem Etsy-Shop.</p><div class="u-karten">
-  <article class="u-k u-nr"><div class="u-bild"><img src="img/qr-seite.png" alt=""></div><h3>Ich habe eine Truhe</h3><p>Tippe die Nummer von deiner Karte ein, dann starten deine Rätsel.</p>${nummer(err)}</article>
+  <article class="u-k u-nr"><div class="u-bild"><img src="img/qr-seite.png" alt=""></div><h3>Ich habe eine Truhe</h3><p>Scanne den QR-Code an der schmalen Seite der Truhe oder tippe die Nummer ein, die darunter steht.</p>${nummer(err)}</article>
   <a class="u-k" href="#spielwiese"><div class="u-bild u-b2"><img src="img/labor-kopf.webp" alt=""><img src="img/casino-kopf.webp" alt=""><img src="img/tempel-kopf.webp" alt=""></div><h3>Spielwiese</h3><p>Gratis-Rätsel, die digitale Truhe und deine Sammlung.</p><span class="btn small">Zur Spielwiese</span></a>
   <a class="u-k" href="#truhen"><div class="u-bild u-b3"><img src="img/linie-premium.webp" alt=""></div><h3>Produkte</h3><p>Truhe, Bären und Sets ansehen und in 3D gestalten.</p><span class="btn small">Produkte ansehen</span></a></div></div></section>`;
   const seite = (akt, h, p, punkte) => `<header class="s-kopfz">${nav(akt)}<div class="wrap"><h1>${h}</h1><p>${p}</p><div class="s-punkte" role="navigation" aria-label="Auf dieser Seite">${punkte.map(([id, t], i) => `<button data-a="hin" data-w="${id}"><i>${i + 1}</i>${t}</button>`).join('')}</div></div></header>`;
