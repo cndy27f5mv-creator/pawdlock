@@ -16,12 +16,12 @@ const save = () => { if (S) store.set(S.key, S); };
 const say = t => { const m = $('#msg'); if (m) { m.textContent = t; if (t) shake($('#board')); } };
 
 /* ---------- Start ---------- */
-const FUSS = `<footer><div class="wrap"><nav aria-label="Fussbereich"><a href="#">Start</a><a href="#spielwiese">Spielwiese</a><a href="#truhen">Produkte</a><a href="#" onclick="event.preventDefault()" data-a="hin" data-w="herkunft">Woher kommen die Bären?</a><a href="${SHOP.etsy}" target="_blank" rel="noopener">Etsy-Shop</a><a href="mailto:${SHOP.mail}">${SHOP.mail}</a></nav><p>Gespielt wird hier, verkauft wird auf Etsy. Pawdlock speichert deinen Spielstand nur auf deinem Gerät. Keine Anmeldung, kein Tracking.</p></div></footer>`;
+const FUSS = `<footer><div class="wrap"><nav aria-label="Fussbereich"><a href="#">Start</a><a href="#spielwiese">Spielwiese</a><a href="#truhen">Produkte</a><a href="#" onclick="event.preventDefault()" data-a="hin" data-w="herkunft">Woher kommen die Bären?</a><a href="${SHOP.etsy}" target="_blank" rel="noopener">Etsy-Shop</a><a href="mailto:${SHOP.mail}">${SHOP.mail}</a></nav><p>Gespielt wird hier, verkauft wird auf Etsy. Pawdlock speichert deinen Spielstand nur auf deinem Gerät. Keine Anmeldung, kein Tracking.</p><p>© 2026 Pawdlock. Unsere Texte, Rätsel und Gestaltung sind nur für den privaten Gebrauch. Bitte nicht kopieren oder weiterverkaufen. Die Bärenfiguren gehören zu den Killabears, dafür gelten deren eigene Rechte.</p></div></footer>`;
 const anmelden = () => { $('#f').onsubmit = e => { e.preventDefault(); const t = KB.read($('#nr').value); if (!t) { $('#err').textContent = 'Diese Nummer gibt es nicht. Bitte prüfe die zehn Zeichen.'; shake($('#f')); } else go(t.token); }; };
 /* Startseite: Bühne, Übersicht, Ablauf, Kaufhinweis */
 function home(err = '') {
-  chest = S = X = null; theme('labor'); document.title = 'Pawdlock – die Rätseltruhe';
-  app.innerHTML = `${Start.html()}<section class="band cream so" id="so"><div class="wrap"><h2>So kommst du an den Schatz</h2>${Ablauf.html()}</div></section>${Start.wohin(err)}${Start.kaufen()}${Start.herkunft()}${FUSS}`;
+  chest = S = X = null; theme('labor'); document.title = 'Pawdlock – Rätseltruhe mit Zahlenschloss, das Geschenk zum Knacken';
+  app.innerHTML = `${Start.html()}<section class="band cream so" id="so"><div class="wrap"><h2>So kommst du an den Schatz</h2>${Ablauf.html()}</div></section>${Start.wohin(err)}${Start.kids(1)}${Start.kaufen()}${Start.herkunft()}${FUSS}`;
   Ablauf.start();
   let neu = false; try { neu = !err && !sessionStorage.getItem('intro') && !matchMedia('(prefers-reduced-motion:reduce)').matches; sessionStorage.setItem('intro', 1); } catch {} Start.start(neu);
   anmelden(); if (err) setTimeout(() => $('#ueb')?.scrollIntoView(), 60);
@@ -53,7 +53,7 @@ function spielwiese() {
 /* Bereich 2: alles zu den Produkten */
 function truhen() {
   chest = S = X = null; theme('labor'); document.title = 'Produkte – Pawdlock';
-  app.innerHTML = `${Start.seite('truhen', 'Produkte', 'Truhe, Bären oder Sets: Wähle aus, dreh es in 3D und gestalte selber. Kaufen kannst du auf Etsy.', [['linie', 'Truhe, Bären, Sets'], ['funde', 'Fundstücke'], ['silber', 'Silber-Edition'], ['bau', 'Selber gestalten'], ['kaufen', 'Wo kaufen?'], ['extras', 'Ideen']])}${Start.linie()}${Start.funde()}${Start.silber()}${Start.bau()}${Start.kaufen()}${Start.extras()}${FUSS}`;
+  app.innerHTML = `${Start.seite('truhen', 'Produkte', 'Truhe, Bären oder Sets: Wähle aus, dreh es in 3D und gestalte selber. Kaufen kannst du auf Etsy.', [['linie', 'Truhe, Bären, Sets'], ['kids', 'Pawdlock Kids'], ['funde', 'Fundstücke'], ['silber', 'Silber-Edition'], ['bau', 'Selber gestalten'], ['kaufen', 'Wo kaufen?'], ['extras', 'Ideen']])}${Start.linie()}${Start.kids()}${Start.funde()}${Start.silber()}${Start.bau()}${Start.kaufen()}${Start.extras()}${FUSS}`;
   Start.start(false);
 }
 function route() {
@@ -121,7 +121,7 @@ function blick(x) {
   const V = W[x]; $('dialog')?.remove(); document.body.insertAdjacentHTML('beforeend', `<dialog aria-labelledby="dt"><div class="dk" style="background:${V.karte}"><h2 id="dt">${V.titel}</h2><p>«${V.intro[1]}»</p><img src="img/${x}.webp" alt="${V.host}"></div><div class="du"><b>Das wartet in dieser Truhe</b><ul>${[...V.kap.map(k => k.titel), 'Ein Krimi: ' + V.krimi[0]].map(t => `<li>${SCHLOSS}${t}</li>`).join('')}</ul><p>Diese Welt öffnet sich mit der Nummer oder dem QR-Code deiner Truhe.</p><div class="acts"><button class="btn small" data-d="bau">Diese Truhe gestalten</button><button class="btn alt small" data-d="nr">Ich habe eine Nummer</button><button class="btn alt small" data-d="x">Schliessen</button></div></div></dialog>`);
   const d = $('dialog'); d.onclick = e => { const b = e.target.closest('[data-d]'); if (e.target !== d && !b) return; d.close(); if (b?.dataset.d === 'nr') hin('f'); if (b?.dataset.d === 'bau') Start.waehle(x); }; d.onclose = () => d.remove(); d.showModal();
 }
-const SEITE = { linie: 'truhen', bau: 'truhen', kaufen: 'truhen', welten: 'spielwiese', bande: 'spielwiese', digi: 'spielwiese', extras: 'truhen', f: 'spielwiese', herkunft: '' };
+const SEITE = { linie: 'truhen', bau: 'truhen', kaufen: 'truhen', welten: 'spielwiese', bande: 'spielwiese', digi: 'spielwiese', extras: 'truhen', kids: 'truhen', f: 'spielwiese', herkunft: '' };
 const hin = id => { const g = () => { const e = $('#' + id); e?.scrollIntoView({ block: id === 'f' ? 'center' : 'start', behavior: smooth() }); if (id === 'f') $('#nr').focus({ preventScroll: true }); }; if ($('#' + id)) g(); else { location.hash = SEITE[id] || ''; setTimeout(g, 140); } };
 setInterval(() => { if (S && S.ch > 0 && S.ch < 6 && !document.hidden) { S.secs++; const t = $('#time'); if (t) t.textContent = clock(S.secs); if (S.secs % 5 === 0) save(); } }, 1000);
 
