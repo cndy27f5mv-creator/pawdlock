@@ -25,15 +25,15 @@ const Start = (() => {
   const spaeter = (f, ms) => wart.push(setTimeout(f, ms)), ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   const skript = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); });
   let holt = null;
-  const hole = () => holt ||= Promise.all([skript('js/truhe-modell.js?v=27'), skript('js/truhe3d.js?v=27'), document.fonts.load('40px Lilita')]);
-  const holB = {}, holU = w => holB[w] ||= skript(`js/figur-${w}.js?v=27`).catch(() => {});
+  const hole = () => holt ||= Promise.all([skript('js/truhe-modell.js?v=30'), skript('js/truhe3d.js?v=30'), document.fonts.load('40px Lilita')]);
+  const holB = {}, holU = w => holB[w] ||= skript(`js/figur-${w}.js?v=30`).catch(() => {});
   const lade3d = () => lade ||= (async () => { try { await hole(); return T = new Truhe3D(); } catch { document.documentElement.classList.add('ohne3d'); return null; } })();
 
   const PFEIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h11v11M19 5L6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const nav = akt => `<div class="wrap b-kopf"><a class="brand" href="#" ${akt ? '' : 'data-s="intro"'} aria-label="Pawdlock, zur Startseite">${Logo.svg()}<span>Pawdlock</span></a><nav aria-label="Bereiche">${[['', 'Start'], ['spielwiese', 'Spielwiese'], ['truhen', 'Produkte']].map(([h, t]) => `<a href="#${h}" ${akt === h ? 'aria-current="page"' : ''}>${t}</a>`).join('')}<a class="n-etsy" href="${SHOP.etsy}" target="_blank" rel="noopener">Etsy-Shop ${PFEIL}</a></nav></div>`;
   const nummer = err => `<form class="code" id="f"><input id="nr" aria-label="Truhennummer" placeholder="Truhennummer" autocomplete="off" maxlength="14"><button class="btn">Los</button></form><p class="err" id="err" role="alert">${err}</p>`;
   const html = () => `<header class="b0 ${offen ? 'auf' : ''}" id="b0"><div class="b-licht"></div><div class="b-3d" id="b3"><img src="img/truhe-dunkel.webp" alt="" class="b-post"></div>${nav('')}
-  <div class="wrap b-mitte"><div class="b-txt"><h1>Das Geschenk, das geknackt werden will</h1><p>Eine echte Schatztruhe mit Zahlenschloss. Sie geht erst auf, wenn die Rätsel gelöst sind.</p><div class="acts"><a class="btn" href="#probe">Erstes Rätsel gratis</a><a class="btn alt" href="#truhen">Truhen entdecken</a></div><button class="b-hab" data-a="hin" data-w="ueb">Ich habe schon eine Truhe</button></div>
+  <div class="wrap b-mitte"><div class="b-txt"><h1>Das Geschenk, das geknackt werden will</h1><p>Eine echte Schatztruhe mit Zahlenschloss. Sie geht erst auf, wenn die Rätsel gelöst sind.</p><div class="acts"><a class="btn" href="#probe">Erstes Rätsel gratis</a><a class="btn alt" href="#truhen">Truhen entdecken</a></div><button class="b-hab" data-a="hin" data-w="f">Ich habe schon eine Truhe</button></div>
   <div class="b-frei"></div></div>
   <div class="b-baeren" id="bb" aria-hidden="true">${IDS.map((x, i) => `<button data-s="baer" data-w="${x}" tabindex="-1" style="--i:${i};background:${W[x].karte}" aria-label="${W[x].host}: Truhe ansehen"><img src="img/${x}-kopf.webp" alt=""></button>`).join('')}</div>
   <div class="b-knack" id="kn"></div></header>`;

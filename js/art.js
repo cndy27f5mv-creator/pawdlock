@@ -70,7 +70,7 @@ const Art = {
   },
   sceneIcon: `<path d="M14 5H40L49 14V55H14Z" fill="#fff" stroke="#e5180f" stroke-width="4" stroke-linejoin="round"/><path d="M21 21H41M21 29H41M21 37H33" stroke="#e5180f" stroke-width="3.6" stroke-linecap="round"/>`,
   FLOOR: [['#ffe3ea', '#fbd3de'], ['#dcefff', '#c8e3fb'], ['#fff0bd', '#fbe39a'], ['#dff5d8', '#c9ebc0'], ['#eae0ff', '#dacbfa'], ['#ffe2cb', '#fbd0b0'], ['#d6f3ef', '#bde7e1'], ['#efe7da', '#e2d6c2']],
-  plan(p, body) {                    // Grundriss als Bild
+  plan(p, body, oben) {                    // Grundriss als Bild
     const n = p.n, M = 26, C = 60, S = n * C, X = i => M + i % n * C, Y = i => M + Math.floor(i / n) * C; let g = '', w = '';
     p.room.forEach((r, i) => { g += `<rect x="${X(i)}" y="${Y(i)}" width="60" height="60" fill="${Art.FLOOR[r][(i % n + Math.floor(i / n)) % 2]}"/>`; });
     p.obj.forEach((o, i) => { if (o) g += `<g transform="translate(${X(i)} ${Y(i)})">${Art.icon(o)}</g>`; });
@@ -78,7 +78,7 @@ const Art = {
     const lab = p.rooms.map((r, k) => { let b = -1; p.room.forEach((v, i) => { if (v === k && (b < 0 || Math.floor(i / n) > Math.floor(b / n))) b = i; }); let l = 0; for (let i = b; i < n * n && p.room[i] === k && Math.floor(i / n) === Math.floor(b / n); i++) l++;
       const fs = Math.max(9.5, Math.min(13.5, (l * C - 16) / (r.name.length * .6))), tw = r.name.length * fs * .57 + 13; const x = Math.min(X(b) + 5, M + S - tw - 5); return `<g pointer-events="none"><rect x="${x}" y="${Y(b) + C - fs / 2 - 4}" width="${tw}" height="${fs + 7}" rx="${fs / 2 + 3}" fill="#fff" stroke="${INK}" stroke-width="2.4"/><text x="${x + tw / 2}" y="${Y(b) + C + fs / 2 - 1.2}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${INK}">${r.name}</text></g>`; }).join('');
     const co = [...Array(n).keys()].map(k => `<text x="${M + k * C + 30}" y="17" text-anchor="middle">${'ABCDEFGH'[k]}</text><text x="12" y="${M + k * C + 36}" text-anchor="middle">${k + 1}</text>`).join('');
-    return `<svg class="plan" viewBox="0 0 ${S + M + 6} ${S + M + 12}" font-family="Rubik"><g font-family="Lilita" font-size="17" fill="#fff3dc">${co}</g>${g}<path d="${w}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><rect x="${M}" y="${M}" width="${S}" height="${S}" rx="3" fill="none" stroke="${INK}" stroke-width="7"/>${body(X, Y)}${lab}</svg>`;
+    return `<svg class="plan" viewBox="0 0 ${S + M + 6} ${S + M + 12}" font-family="Rubik"><g font-family="Lilita" font-size="17" fill="#fff3dc">${co}</g>${g}<path d="${w}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><rect x="${M}" y="${M}" width="${S}" height="${S}" rx="3" fill="none" stroke="${INK}" stroke-width="7"/>${body(X, Y)}${lab}${oben ? oben(X, Y) : ''}</svg>`;
   },
   chest(open, digits = ['?', '?', '?'], w = 'labor') {
     const t = KBW.WELT[w].truhe, lid = open ? 'translate(0 -74) rotate(-7 60 150)' : '', st = x => `<path d="M${x - 9} 14 ${x + 9} 32M${x + 9} 14 ${x - 9} 32" stroke-width="13" stroke-linecap="round"/><path d="M${x - 9} 14 ${x + 9} 32M${x + 9} 14 ${x - 9} 32" stroke="${t.naht}" stroke-width="7" stroke-linecap="round"/>`;

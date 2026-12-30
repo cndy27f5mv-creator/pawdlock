@@ -44,16 +44,16 @@ const Vorher = (() => {
     orakel: [{ t: 'Seher Siggi legt die Pfoten auf die Kugel. Da ist er, der Truhencode, ganz klar!', d: 'kugel', b: 'freu' }, { t: 'Dann kitzelt ihn die Nase.', d: 'hatschi', b: 'nies', x: 'beben' }, { t: 'Kugel dunkel, Code vergessen. Die Ersatzkugel liegt natürlich in der Truhe.', d: 'frage', b: 'wackel', x: 'nacht' }]
   };
   function zeig(el, welt, fertig) {
-    const W = KBW.WELT[welt], S = G[welt], ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches; let i = -1, uhr = 0, aus = false;
-    el.innerHTML = `<section class="vor"><div class="v-bild" id="vb"></div><div class="v-text"><p id="vt" aria-live="polite"></p><div class="v-fuss"><div class="v-pkt" aria-hidden="true">${S.map(() => '<i></i>').join('')}</div><button class="btn alt small" id="vs">Überspringen</button><button class="btn small" id="vw">Weiter</button></div></div></section>`;
-    const sek = el.firstElementChild, $ = q => sek.querySelector(q), ende = () => { if (aus || !sek.isConnected) return; aus = true; clearTimeout(uhr); fertig(); scrollTo(0, 0); };
-    const vor = () => {
-      clearTimeout(uhr); if (aus || !sek.isConnected) return; if (++i >= S.length) return ende(); const s = S[i];
+    const W = KBW.WELT[welt], S = G[welt]; let i = -1, aus = false;
+    el.innerHTML = `<section class="vor"><div class="v-bild" id="vb"></div><div class="v-text"><p id="vt" aria-live="polite"></p><div class="v-fuss"><div class="v-pkt" aria-hidden="true">${S.map(() => '<i></i>').join('')}</div><button class="btn alt small" id="vs">Überspringen</button><button class="btn alt small" id="vz" hidden>Zurück</button><button class="btn small" id="vw">Weiter</button></div></div></section>`;
+    const sek = el.firstElementChild, $ = q => sek.querySelector(q), ende = () => { if (aus || !sek.isConnected) return; aus = true; fertig(); scrollTo(0, 0); };
+    /* Bild für Bild, nur per Klick */
+    const vor = (d = 1) => {
+      if (aus || !sek.isConnected) return; i += d; if (i >= S.length) return ende(); const s = S[i];
       $('#vb').innerHTML = `<div class="v-sz ${(s.x || '').split(' ').filter(Boolean).map(c => 'x-' + c).join(' ')}">${Art.scene(welt)}<div class="v-licht"></div><div class="v-ding w-${s.w || 'da'}">${D[s.d]}</div>${s.s ? `<div class="v-ding w-quer v-zwei">${D.schatten}</div>` : ''}<div class="v-baer b-${s.b || 'steh'}"><img src="img/${welt}.webp" alt=""></div>${/schnee/.test(s.x || '') ? `<div class="v-schnee">${[...Array(26)].map((_, k) => `<i style="left:${k * 37 % 100}%;animation-delay:${-(k * 53 % 60) / 10}s;animation-duration:${4 + k % 4}s"></i>`).join('')}</div>` : ''}${/schleim/.test(s.x || '') ? '<svg class="v-schleim" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70Q90 20 190 62T400 48T610 70T820 40T1010 66T1200 44V160H0Z" fill="#a4dc3c" stroke="#2a180c" stroke-width="7"/></svg>' : ''}</div>`;
-      $('#vt').textContent = s.t; sek.querySelectorAll('.v-pkt i').forEach((e, k) => e.className = k < i ? 'war' : k === i ? 'ist' : ''); $('#vw').textContent = i === S.length - 1 ? 'Los geht es' : 'Weiter'; if (i === S.length - 1) $('#vs').hidden = true;
-      if (!ruhig && i < S.length - 1) uhr = setTimeout(vor, 5600);
+      $('#vt').textContent = s.t; sek.querySelectorAll('.v-pkt i').forEach((e, k) => e.className = k < i ? 'war' : k === i ? 'ist' : ''); $('#vw').textContent = i === S.length - 1 ? 'Los geht es' : 'Weiter'; $('#vs').hidden = i > 0; $('#vz').hidden = i === 0;
     };
-    $('#vw').onclick = e => { e.stopPropagation(); vor(); }; $('#vs').onclick = e => { e.stopPropagation(); ende(); }; $('#vb').onclick = vor; vor(); $('#vw').focus({ preventScroll: true });
+    $('#vw').onclick = e => { e.stopPropagation(); vor(); }; $('#vs').onclick = e => { e.stopPropagation(); ende(); }; $('#vz').onclick = e => { e.stopPropagation(); vor(-1); }; $('#vb').onclick = () => { if (i < S.length - 1) vor(); }; vor(); $('#vw').focus({ preventScroll: true });
   }
   return { zeig, G, D };
 })();
