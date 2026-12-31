@@ -1,0 +1,21 @@
+/* Pawdlock Farben: drei Paletten aus je drei Hauptfarben, neun Truhen. Die AMS-Plätze bleiben je Palette gleich.
+   Bei Bronze liegt Schwarz auf Platz 4 und wird dort nur für das QR-Muster gebraucht.
+   t Truhe, z Beschläge und Schloss, r Zahlenringe, n Ziffern, s Schrift auf dem Schild, x die drei Nähte, q QR-Muster (immer auf Platz 3).
+   f: [Name, Farbe am Bildschirm, Filament] */
+const PALETTE = {
+  holz: { n: 'Holz', f: [['Dunkelbraun', '#5f3d2e', 'Matt Dark Brown'], ['Schwarz', '#26262a', 'Schwarz'], ['Beige', '#e6d2a6', 'Matt Desert Tan']] },
+  bronze: { n: 'Bronze', f: [['Bronze', '#84683a', 'Basic Bronze'], ['Hellbraun', '#a88a70', 'Matt Latte Brown'], ['Weiss', '#f4f1ea', 'Basic Jade White'], ['Schwarz', '#26262a', 'Schwarz']] },
+  gold: { n: 'Gold', f: [['Gold', '#d9a13a', 'Basic Gold'], ['Schwarz', '#26262a', 'Schwarz'], ['Grau', '#a2a5a8', 'Grau']] }
+};
+const VARIANTE = {
+  h1: { p: 'holz', t: 1, z: 2, r: 3, n: 2, s: 3, x: 3, q: 2 }, h2: { p: 'holz', t: 2, z: 3, r: 1, n: 3, s: 1, x: 3, q: 2 }, h3: { p: 'holz', t: 3, z: 1, r: 2, n: 3, s: 3, x: 2, q: 2 },
+  z1: { p: 'bronze', t: 1, z: 3, r: 2, n: 3, s: 1, x: 3, q: 4 }, z2: { p: 'bronze', t: 3, z: 2, r: 1, n: 3, s: 3, x: 2, q: 4 }, z3: { p: 'bronze', t: 2, z: 1, r: 3, n: 1, s: 3, x: 3, q: 4 },
+  g1: { p: 'gold', t: 3, z: 2, r: 1, n: 2, s: 1, x: 2, q: 2 }, g2: { p: 'gold', t: 2, z: 1, r: 3, n: 2, s: 2, x: 1, q: 2 }, g3: { p: 'gold', t: 1, z: 3, r: 2, n: 3, s: 2, x: 2, q: 2 }
+};
+/* Jede Welt hat ihre feste Truhe, dazu kommt die goldene Special Edition */
+const WELTFARBE = { labor: 'g1', schiff: 'h1', winter: 'z2', casino: 'g2', gummi: 'z3', detektiv: 'h3', tempel: 'z1', orakel: 'h2' }, SPEZIAL = 'g3';
+const varianteVon = f => VARIANTE[f] ? f : 'h1';
+const farben = f => { const v = VARIANTE[varianteVon(f)], P = PALETTE[v.p], c = i => P.f[i - 1][1]; return { t: c(v.t), z: c(v.z), r: c(v.r), n: c(v.n), s: c(v.s), x: c(v.x), qm: c(v.q), qg: c(3) }; };
+const truhenfarbe = f => { const v = VARIANTE[varianteVon(f)]; return PALETTE[v.p].f[v.t - 1][0]; };
+const dreiFarben = f => { const v = VARIANTE[varianteVon(f)], n = i => PALETTE[v.p].f[i - 1][0]; return `${n(v.t)}, ${n(v.z)} und ${n(v.r)}`; };
+const farbmuster = f => { const c = farben(f); return `linear-gradient(135deg,${c.t} 0 50%,${c.z} 50% 76%,${c.r} 76%)`; };

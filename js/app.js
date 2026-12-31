@@ -56,7 +56,7 @@ function spielwiese() {
 /* Bereich 2: alles zu den Produkten */
 function truhen() {
   chest = S = X = null; theme('labor'); document.title = 'Produkte – Pawdlock';
-  app.innerHTML = `${Start.seite('truhen', 'Produkte', 'Für Erwachsene oder für Kids: Wähle aus, dreh es in 3D und gestalte selber. Kaufen kannst du auf Etsy.', [['linie', 'Für wen?'], ['kids', 'Kids'], ['funde', 'Fundstücke'], ['silber', 'Silber-Edition'], ['bau', 'Selber gestalten'], ['kaufen', 'Wo kaufen?'], ['extras', 'Ideen']])}${Start.linie()}${Start.kids()}${Start.funde()}${Start.silber()}${Start.bau()}${Start.kaufen()}${Start.extras()}${FUSS}`;
+  app.innerHTML = `${Start.seite('truhen', 'Produkte', 'Für Erwachsene oder für Kids: Wähle aus, dreh es in 3D und gestalte selber. Kaufen kannst du auf Etsy.', [['linie', 'Für wen?'], ['kids', 'Kids'], ['funde', 'Fundstücke'], ['farben', 'Farben'], ['bau', 'Selber gestalten'], ['kaufen', 'Wo kaufen?'], ['extras', 'Ideen']])}${Start.linie()}${Start.kids()}${Start.funde()}${Start.farbwelt()}${Start.bau()}${Start.kaufen()}${Start.extras()}${FUSS}`;
   Start.start(false);
 }
 function route() {
@@ -125,7 +125,7 @@ function blick(x) {
   const d = $('dialog'); d.onclick = e => { const b = e.target.closest('[data-d]'); if (e.target !== d && !b) return; d.close(); if (b?.dataset.d === 'nr') hin('f'); if (b?.dataset.d === 'bau') Start.waehle(x); }; d.onclose = () => d.remove(); d.showModal();
 }
 const SEITE = { linie: 'truhen', bau: 'truhen', kaufen: 'truhen', welten: 'spielwiese', bande: 'spielwiese', digi: 'spielwiese', extras: 'truhen', kids: 'truhen', f: 'spielwiese', herkunft: '' };
-const hin = id => { const g = () => { if ($('#bau') && /^(kids|funde|silber)$/.test(id)) Start.wer(id === 'kids' ? 'kids' : 'gross'); const e = $('#' + id); e?.scrollIntoView({ block: id === 'f' ? 'center' : 'start', behavior: smooth() }); if (id === 'f') { $('#nr').focus({ preventScroll: true }); const k = e.closest('.u-k,.sp-k') || e; k.classList.remove('blink'); void k.offsetWidth; k.classList.add('blink'); } }; if ($('#' + id)) g(); else { location.hash = SEITE[id] || ''; setTimeout(g, 140); } };
+const hin = id => { const g = () => { if ($('#bau') && /^(kids|funde|farben)$/.test(id)) Start.wer(id === 'kids' ? 'kids' : 'gross'); const e = $('#' + id); e?.scrollIntoView({ block: id === 'f' ? 'center' : 'start', behavior: smooth() }); if (id === 'f') { $('#nr').focus({ preventScroll: true }); const k = e.closest('.u-k,.sp-k') || e; k.classList.remove('blink'); void k.offsetWidth; k.classList.add('blink'); } }; if ($('#' + id)) g(); else { location.hash = SEITE[id] || ''; setTimeout(g, 140); } };
 setInterval(() => { if (S && S.ch > 0 && S.ch < 6 && !document.hidden) { S.secs++; const t = $('#time'); if (t) t.textContent = clock(S.secs); if (S.secs % 5 === 0) save(); } }, 1000);
 
 /* ---------- Rahmen ---------- */
