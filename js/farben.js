@@ -13,7 +13,7 @@ const VARIANTE = {
   g1: { p: 'gold', t: 3, z: 2, r: 1, n: 2, s: 1, x: 2, q: 2 }, g2: { p: 'gold', t: 2, z: 1, r: 3, n: 2, s: 2, x: 1, q: 2 }, g3: { p: 'gold', t: 1, z: 3, r: 2, n: 3, s: 2, x: 2, q: 2 }
 };
 /* Jede Welt hat ihre feste Truhe, dazu kommt die goldene Special Edition */
-const WELTFARBE = { labor: 'g1', schiff: 'h1', winter: 'z2', casino: 'g2', gummi: 'z3', detektiv: 'h3', tempel: 'z1', orakel: 'h2' }, SPEZIAL = 'g3';
+const WELTFARBE = { labor: 'g1', schiff: 'h1', winter: 'z2', casino: 'g2', gummi: 'z3', detektiv: 'h3', tempel: 'z1', orakel: 'h2' }, SPEZIAL = 'g3', SPEZIAL_MAX = 25;
 const varianteVon = f => VARIANTE[f] ? f : 'h1';
 const farben = f => { const v = VARIANTE[varianteVon(f)], P = PALETTE[v.p], c = i => P.f[i - 1][1]; return { t: c(v.t), z: c(v.z), r: c(v.r), n: c(v.n), s: c(v.s), x: c(v.x), qm: c(v.q), qg: c(v.g || 3) }; };
 const truhenfarbe = f => { const v = VARIANTE[varianteVon(f)]; return PALETTE[v.p].f[v.t - 1][0]; };
