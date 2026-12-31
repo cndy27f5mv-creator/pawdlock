@@ -57,7 +57,7 @@ const SZENE = [
 const SCHRITTE = [
   ['Auspacken', 'In der Truhe steckt ein Geschenk, aber sie ist verschlossen. An der schmalen Seite rechts klebt ein QR-Code.', 6800],
   ['Truhe scannen', 'Halte dein Handy auf den QR-Code an der schmalen Seite. Die Rätsel öffnen sich von selbst, ganz ohne App.', 6400],
-  ['Rätsel lösen', 'Fünf Rätsel mit einem Bären, darunter ein Krimi. Allein oder zusammen, normal oder knifflig.', 10200],
+  ['Rätsel lösen', 'Acht Rätsel mit einem Bären, darunter ein Krimi. Allein oder zusammen, normal oder knifflig.', 10200],
   ['Code einstellen', 'Die Lösung ergibt drei Ziffern. Dreh sie am echten Schloss ein.', 7600],
   ['Truhe öffnen', 'Riegel ziehen, Deckel nach hinten klappen. Und sieht sie leer aus? Dann schau genauer hin.', 8200]];
 let uhr = 0, blick = null;

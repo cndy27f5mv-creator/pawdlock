@@ -20,3 +20,7 @@ const farben = f => { const v = VARIANTE[varianteVon(f)], P = PALETTE[v.p], c = 
 const truhenfarbe = f => { const v = VARIANTE[varianteVon(f)]; return PALETTE[v.p].f[v.t - 1][0]; };
 const dreiFarben = f => { const v = VARIANTE[varianteVon(f)], n = i => PALETTE[v.p].f[i - 1][0]; return `${n(v.t)}, ${n(v.z)} und ${n(v.r)}`; };
 const farbmuster = f => { const c = farben(f); return `linear-gradient(135deg,${c.t} 0 50%,${c.z} 50% 76%,${c.r} 76%)`; };
+/* 2D-Bär: einfarbig, passend zur Truhe. Bei schwarzer oder weisser Truhe in der Farbe der Leisten, damit man das Gesicht erkennt
+   und er sich vom weissen Bären zum Anmalen unterscheidet. Liefert [Name, Farbe am Bildschirm, Filament]. */
+const BAERPLATZ = { labor: 3, schiff: 1, winter: 2, casino: 1, gummi: 2, detektiv: 3, tempel: 1, orakel: 3 }, BAERWEISS = PALETTE.bronze.f[2];
+const baerfarbe = (welt, weiss, special) => weiss ? BAERWEISS : special ? PALETTE.gold.f[0] : PALETTE[VARIANTE[WELTFARBE[welt]].p].f[BAERPLATZ[welt] - 1];
