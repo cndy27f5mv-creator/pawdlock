@@ -55,20 +55,32 @@ const Vorher = (() => {
     orakel: ['Am Rand der Wüste steht ein Zelt mit tausend Kerzen. Hier wohnt Seher Siggi. Er sieht alles kommen, ausser der Teppichkante.', 'Heute leuchtet die Kugel heller als sonst. Drei Ziffern! Der Code der Truhe, ganz klar. Siggi greift nach seinem Orakelbuch, um sie aufzuschreiben.', 'Da zieht der Weihrauch herüber. Es kitzelt. Ha ... haa ...', 'HATSCHI! Die Kerzen gehen aus, die Kugel rollt vom Tisch.', 'Kugel kaputt, Code vergessen, Orakelbuch verschwunden. Die Ersatzkugel liegt in der Truhe. Und den Brief mit dem goldenen Siegel hat er auch nicht kommen sehen.']
   };
   /* Nebendarsteller: leichte Modelle der anderen Bären */
-  const GAST = { labor: ['schiff', 'winter', 'detektiv'], casino: ['gummi', 'schiff', 'tempel'] }, ACHT = ['labor', 'schiff', 'winter', 'casino', 'gummi', 'detektiv', 'tempel', 'orakel'], FV = 57, geh = {};
+  const GAST = { labor: ['schiff', 'winter', 'detektiv'], casino: ['gummi', 'schiff', 'tempel'] }, ACHT = ['labor', 'schiff', 'winter', 'casino', 'gummi', 'detektiv', 'tempel', 'orakel'], FV = 59, geh = {};
   const hol = n => geh[n] ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/film/${n}.js?v=${FV}`; s.onload = ok; s.onerror = () => { delete geh[n]; no(Error(n)); }; document.head.append(s); });
   const kann3d = () => { try { if (navigator.connection?.saveData) return false; const c = document.createElement('canvas'), g = c.getContext('webgl2'), ok = !!g && !!g.getExtension('EXT_color_buffer_float'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return ok; } catch { return false; } };
-  const lade = w => Promise.all([hol('studio'), hol('truhe'), ...(w === 'bande' ? ACHT.map(x => hol('b-' + x)) : [hol('f-' + w), ...(GAST[w] || []).map(x => hol('b-' + x))]), document.fonts?.load('40px Lilita')]);
+/* Oberflächen, Bäume und Umgebungslicht je Welt */
+  const ZEUG = { labor: ['s-holz', 's-stein', 'env-workshop'], schiff: ['s-holz', 'env-sunset'], winter: ['s-holz', 's-stein', 's-schnee', 'wald-tanne', 'env-night'], casino: ['s-holz', 's-stein', 's-stoff', 'env-hall'], gummi: ['s-stein', 's-ziegel', 'env-warehouse'], detektiv: ['s-holz', 's-stoff', 'env-apartment'], tempel: ['s-holz', 's-stein', 's-schnee', 's-stoff', 'wald-laub', 'env-night'], orakel: ['s-holz', 's-schnee', 's-stoff', 'env-sunset'], bande: ['s-holz', 'env-lobby'] };
+  const lade = w => Promise.all([hol('studio'), hol('truhe'), ...ZEUG[w].map(hol), ...(w === 'bande' ? ACHT.map(x => hol('b-' + x)) : [hol('f-' + w), ...(GAST[w] || []).map(x => hol('b-' + x))]), document.fonts?.load('40px Lilita')]).then(() => Film.laden());
   function zeig(el, welt, fertig) { if (F[welt] && kann3d()) film(el, welt, fertig); else comic(el, welt, fertig); }
-  function film(el, welt, fertig) {
-    const T = F[welt]; let i = 0, f = null, aus = false;
+  /* Nach dem Codezettel: kurzer Schlussfilm mit dem echten Code. Ohne 3D geht es direkt weiter. */
+  const ENDE = { labor: 'Zottel tanzt. Er weiss nur nicht mehr, warum.', schiff: 'An Deck wird getanzt, und Brumm pfeift zum ersten Mal mit.', winter: 'Yeti-Jo hüpft sich warm.', casino: 'Lady Luck verliert nicht gern. Heute schon.', gummi: 'Glibber würde hüpfen, wenn er könnte.', detektiv: 'Rosa Tatz lächelt. Das kommt einmal im Jahr vor.', tempel: 'Kitsune jubelt, und die Maske tut so, als hätte sie es gewusst.', orakel: 'Siggi behauptet, er habe es kommen sehen.', bande: 'Acht Bären jubeln, und einer davon klebt schon wieder.' };
+  function schluss(el, welt, code, fertig) { if (!F[welt] || !kann3d()) return fertig(); film(el, welt, fertig, { code, T: [`Dein Code ist ${code}. Der letzte Ring rastet ein. Klick!`, `Geknackt! ${ENDE[welt]}`, ...(welt === 'bande' ? [] : ['Und der Brief mit dem goldenen Siegel? Zwei Sätze, keine Unterschrift.'])] }); }
+  /* 3D-Bär: Seine Nummer öffnet die Truhe, dann verrät er sein Geheimnis */
+  function baer(el, welt, nr, geheimnis, host, fertig) { if (!F[welt] || !kann3d()) return fertig(); film(el, welt, fertig, { code: nr, nr, host, T: [`Nummer ${nr}. Das ist dein Bär, und seine Nummer ist der Code. Klick!`, `${ENDE[welt]} Und alles nur wegen dir.`, `«${geheimnis}»`] }); }
+  /* Filmmusik: folgt dem Musikknopf, blendet am Ende aus */
+  let fm = null; const musikAn = () => { try { return localStorage.getItem('pawdlock-musik') !== '0'; } catch { return true; } };
+  const ton = n => { if (fm) { const a = fm; fm = null; let v = a.volume; const t = setInterval(() => { v -= .05; if (v <= 0) { clearInterval(t); a.pause(); } else a.volume = v; }, 50); } if (!n) return; const a = fm = new Audio(`video/${n}.mp3?v=${FV}`); a.loop = n === 'spannung'; a.volume = .5; const los = () => { if (fm === a && musikAn() && !document.hidden) a.play().catch(() => {}); }; los(); a.los = los; };
+  document.addEventListener('click', () => { if (!fm) return; setTimeout(() => { if (!fm) return; musikAn() ? fm.paused && fm.los() : fm.pause(); }, 0); }); document.addEventListener('visibilitychange', () => { if (fm) document.hidden ? fm.pause() : fm.los(); });
+  function film(el, welt, fertig, o = {}) {
+    const T = o.T || F[welt]; let i = 0, f = null, aus = false;
     el.innerHTML = `<section class="vor film"><div class="v-bild" id="vb"><div class="v-vorhang">${Art.scene(welt)}<p>Der Film wird geladen …</p></div></div><div class="v-text"><p id="vt" aria-live="polite"></p><div class="v-fuss"><div class="v-pkt" aria-hidden="true">${T.map(() => '<i><b></b></i>').join('')}</div><button class="btn alt small" id="vs">Überspringen</button><button class="btn alt small" id="vz" hidden>Zurück</button><button class="btn small" id="vw">Weiter</button></div></div></section>`;
-    const sek = el.firstElementChild, $ = q => sek.querySelector(q), ende = () => { if (aus || !sek.isConnected) return; aus = true; f?.weg(); fertig(); scrollTo(0, 0); };
-    const setz = k => { i = k; if (f) f.szene(i); const p = $('#vt'); p.textContent = T[i]; p.classList.remove('neu'); void p.offsetWidth; p.classList.add('neu'); sek.querySelectorAll('.v-pkt i').forEach((e, n) => { e.className = n < i ? 'war' : n === i ? 'ist' : ''; e.style.setProperty('--d', (f?.W.shots[i].d || 9) + 's'); }); $('#vw').textContent = i === T.length - 1 ? 'Los geht es' : 'Weiter'; $('#vs').hidden = i === T.length - 1; $('#vz').hidden = i === 0; };
+    const sek = el.firstElementChild, $ = q => sek.querySelector(q), ende = () => { if (aus || !sek.isConnected) return; aus = true; f?.weg(); ton(); if (typeof Musik !== 'undefined') Musik.welt(welt); fertig(); scrollTo(0, 0); };
+    if (typeof Musik !== 'undefined') Musik.welt(''); ton(o.code ? 'jubel' : 'spannung');
+    const setz = k => { i = k; if (f) f.szene(i); const p = $('#vt'); p.textContent = T[i]; p.classList.remove('neu'); void p.offsetWidth; p.classList.add('neu'); sek.querySelectorAll('.v-pkt i').forEach((e, n) => { e.className = n < i ? 'war' : n === i ? 'ist' : ''; e.style.setProperty('--d', (f?.W.shots[i].d || 9) + 's'); }); $('#vw').textContent = i === T.length - 1 ? (o.nr ? 'Ich verrate nichts' : o.code ? 'Zur Truhe' : 'Los geht es') : 'Weiter'; $('#vs').hidden = i === T.length - 1; $('#vz').hidden = i === 0; };
     const vor = d => { if (aus || !sek.isConnected) return; i + d >= T.length ? ende() : setz(Math.max(0, i + d)); };
     $('#vw').onclick = e => { e.stopPropagation(); vor(1); }; $('#vs').onclick = e => { e.stopPropagation(); ende(); }; $('#vz').onclick = e => { e.stopPropagation(); vor(-1); }; $('#vb').onclick = () => { if (f && i < T.length - 1) vor(1); }; setz(0); $('#vw').focus({ preventScroll: true });
-    const notfall = e => { console.warn('Film', e); f?.weg(); f = null; if (!aus && sek.isConnected) comic(el, welt, fertig); };
-    lade(welt).then(() => new Promise(r => setTimeout(r, 30))).then(() => { if (aus || !sek.isConnected) return; f = new Film($('#vb'), welt); f.K.R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!f?.tot) notfall('Kontext'); }); f.zeichne(i, .01); $('.v-vorhang').classList.add('weg'); setTimeout(() => $('.v-vorhang')?.remove(), 700); setz(i); f.start(); }).catch(notfall);
+    const notfall = e => { console.warn('Film', e); f?.weg(); f = null; ton(); if (typeof Musik !== 'undefined') Musik.welt(welt); if (aus || !sek.isConnected) return; if (o.code) { aus = true; fertig(); } else comic(el, welt, fertig); };
+    lade(welt).then(() => new Promise(r => setTimeout(r, 30))).then(() => { if (aus || !sek.isConnected) return; f = new Film($('#vb'), welt, o.code, o.nr && o.host); f.K.R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!f?.tot) notfall('Kontext'); }); f.zeichne(i, .01); $('.v-vorhang').classList.add('weg'); setTimeout(() => $('.v-vorhang')?.remove(), 700); setz(i); f.start(); }).catch(notfall);
   }
   function comic(el, welt, fertig) {
     const W = KBW.WELT[welt], S = G[welt]; let i = -1, aus = false;
@@ -82,5 +94,5 @@ const Vorher = (() => {
     };
     $('#vw').onclick = e => { e.stopPropagation(); vor(); }; $('#vs').onclick = e => { e.stopPropagation(); ende(); }; $('#vz').onclick = e => { e.stopPropagation(); vor(-1); }; $('#vb').onclick = () => { if (i < S.length - 1) vor(); }; vor(); $('#vw').focus({ preventScroll: true });
   }
-  return { zeig, G, D, F };
+  return { zeig, schluss, baer, G, D, F };
 })();
