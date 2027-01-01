@@ -25,8 +25,8 @@ const Start = (() => {
   const spaeter = (f, ms) => wart.push(setTimeout(f, ms)), ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   const skript = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); });
   let holt = null;
-  const hole = () => holt ||= Promise.all([skript('js/truhe-modell.js?v=44'), skript('js/truhe3d.js?v=44'), document.fonts.load('40px Lilita')]);
-  const holB = {}, holU = w => holB[w] ||= skript(`js/figur-${w}.js?v=44`).catch(() => {});
+  const hole = () => holt ||= Promise.all([skript('js/truhe-modell.js?v=45'), skript('js/truhe3d.js?v=45'), document.fonts.load('40px Lilita')]);
+  const holB = {}, holU = w => holB[w] ||= skript(`js/figur-${w}.js?v=45`).catch(() => {});
   const lade3d = () => lade ||= (async () => { try { await hole(); return T = new Truhe3D(); } catch { document.documentElement.classList.add('ohne3d'); return null; } })();
 
   const PFEIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h11v11M19 5L6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
