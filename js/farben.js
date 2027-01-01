@@ -14,7 +14,7 @@ const VARIANTE = {
   g1: { p: 'gold', t: 3, z: 2, r: 1, n: 2, s: 1, x: 1, q: 2, g: 1 }, g2: { p: 'gold', t: 2, z: 1, r: 3, n: 1, s: 3, x: 3, q: 1, g: 2 }, g3: { p: 'gold', t: 1, z: 3, r: 2, n: 3, s: 2, x: 2, q: 3, g: 2 }
 };
 /* Jede Welt hat ihre feste Truhe, dazu kommt die goldene Special Edition */
-const WELTFARBE = { labor: 'g1', schiff: 'h1', winter: 'z2', casino: 'g2', gummi: 'z3', detektiv: 'h3', tempel: 'z1', orakel: 'h2' }, SPEZIAL = 'g3', SPEZIAL_MAX = 25;
+const WELTFARBE = { labor: 'g1', schiff: 'h1', winter: 'z2', casino: 'g2', gummi: 'z3', detektiv: 'h3', tempel: 'z1', orakel: 'h2', bande: 'g3' }, SPEZIAL = 'g3', SPEZIAL_MAX = 25;
 const varianteVon = f => VARIANTE[f] ? f : 'h1';
 const farben = f => { const v = VARIANTE[varianteVon(f)], P = PALETTE[v.p], c = i => P.f[i - 1][1]; return { t: c(v.t), z: c(v.z), r: c(v.r), n: c(v.n), s: c(v.s), x: c(v.x), qm: c(v.q), qg: c(v.g) }; };
 const truhenfarbe = f => { const v = VARIANTE[varianteVon(f)]; return PALETTE[v.p].f[v.t - 1][0]; };
@@ -22,5 +22,5 @@ const dreiFarben = f => { const v = VARIANTE[varianteVon(f)], n = i => PALETTE[v
 const farbmuster = f => { const c = farben(f); return `linear-gradient(135deg,${c.t} 0 50%,${c.z} 50% 76%,${c.r} 76%)`; };
 /* 2D-Bär: einfarbig, passend zur Truhe. Bei schwarzer oder weisser Truhe in der Farbe der Leisten, damit man das Gesicht erkennt
    und er sich vom weissen Bären zum Anmalen unterscheidet. Liefert [Name, Farbe am Bildschirm, Filament]. */
-const BAERPLATZ = { labor: 3, schiff: 1, winter: 2, casino: 1, gummi: 2, detektiv: 3, tempel: 1, orakel: 3 }, BAERWEISS = PALETTE.bronze.f[2];
+const BAERPLATZ = { labor: 3, schiff: 1, winter: 2, casino: 1, gummi: 2, detektiv: 3, tempel: 1, orakel: 3, bande: 1 }, BAERWEISS = PALETTE.bronze.f[2];
 const baerfarbe = (welt, weiss, special) => weiss ? BAERWEISS : special ? PALETTE.gold.f[0] : PALETTE[VARIANTE[WELTFARBE[welt]].p].f[BAERPLATZ[welt] - 1];

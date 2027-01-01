@@ -10,7 +10,8 @@ const STIL = {
   gummi: { bpm: 108, t: 4, grund: 72, ton: [0, 2, 4, 7, 9], akk: [[36, 60, 64, 67], [45, 60, 64, 69], [41, 60, 65, 69], [43, 59, 62, 67]], l: 'zupf', bs: 'hupf', p: 'tick', am: 'blub', d: .66 },
   detektiv: { bpm: 80, t: 4, sw: .64, grund: 67, ton: [0, 2, 3, 5, 7, 8, 11], akk: [[43, 58, 62, 65], [39, 58, 62, 67], [36, 58, 63, 67], [38, 60, 66, 69]], l: 'vibra', bs: 'lauf', p: 'besen', am: 'regen', d: .4 },
   tempel: { bpm: 72, t: 4, grund: 69, ton: [0, 1, 5, 7, 8], akk: [[45, 57, 64, 69], [41, 57, 65, 69], [45, 57, 64, 69], [40, 59, 64, 65]], l: 'zupf', bs: 'lang', p: 'trommel', am: 'wind', d: .46, flaeche: 1 },
-  orakel: { bpm: 84, t: 3, grund: 74, ton: [0, 2, 4, 6, 7, 9, 11], akk: [[38, 57, 62, 66], [40, 56, 62, 64], [38, 57, 62, 66], [35, 54, 62, 66]], l: 'glocke', bs: 'lang', p: '', am: '', d: .55, flaeche: 1, perlen: 1 }
+  orakel: { bpm: 84, t: 3, grund: 74, ton: [0, 2, 4, 6, 7, 9, 11], akk: [[38, 57, 62, 66], [40, 56, 62, 64], [38, 57, 62, 66], [35, 54, 62, 66]], l: 'glocke', bs: 'lang', p: '', am: '', d: .55, flaeche: 1, perlen: 1 },
+  bande: { bpm: 112, t: 4, grund: 72, ton: [0, 2, 4, 5, 7, 9, 11], akk: [[36, 60, 64, 67], [41, 60, 65, 69], [43, 59, 62, 67], [36, 60, 64, 67], [45, 60, 64, 69], [41, 60, 65, 69], [43, 59, 65, 67], [36, 60, 64, 67]], l: 'quetsch', bs: 'hupf', p: 'tick', am: '', d: .58 }
 };
 const zufall = s => { let a = 0; for (const c of s) a = Math.imul(a ^ c.charCodeAt(0), 2654435761); return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
