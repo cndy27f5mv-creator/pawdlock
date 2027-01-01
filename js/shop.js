@@ -3,6 +3,7 @@
    artikel: sobald ein Etsy-Artikel online ist, den Link zwischen die Anführungszeichen setzen.
             Solange er leer ist, führt der Knopf zur Shop-Seite. */
 const SHOP = {
+  gedruckt: false,       // auf true setzen, sobald die gedruckten Truhen und Bären auf Etsy online sind
   offen: true,           // seit dem 1. Januar 2027: digitale Truhen und Kids sind auf Etsy
   etsy: 'https://www.etsy.com/shop/Pawdlock',
   mail: 'info@pawdlock.com',
